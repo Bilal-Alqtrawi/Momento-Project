@@ -1,0 +1,49 @@
+import Link from 'next/link';
+import { Logo } from '@/components/ui/Logo';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { ACCOUNT } from '@/lib/i18n';
+import type { Settings } from '@/lib/mock';
+import type { Me } from '@/lib/types';
+import { SidebarNav } from './SidebarNav';
+import { SignOutButton } from './SignOutButton';
+
+const s = ACCOUNT.ar;
+
+export function AccountSidebar({ me, settings }: { me: Me; settings: Settings }) {
+  const organizer = me.type === 'organizer';
+
+  return (
+    <aside className="sticky top-0 hidden h-dvh w-65 shrink-0 flex-col gap-7 overflow-y-auto bg-hero px-4.5 py-6 lg:flex">
+      <Link href="/" className="self-center rounded-lg">
+        <Logo tone="light" height={58} />
+      </Link>
+
+      {organizer && (
+        <span className="inline-flex items-center gap-1.5 self-center rounded-full border border-orange/45 bg-orange/18 px-3 py-1.25 text-xs font-bold text-orange-light">
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" className="fill-orange">
+            <path d="M12 1c1 6 4 9 10 11-6 1.2-9 4.3-10 11-1.2-6.4-4.3-9.6-10-11 6-1.2 9-5 10-11z" />
+          </svg>
+          {s.nav.organizer}
+        </span>
+      )}
+
+      <SidebarNav type={me.type} label={organizer ? s.nav.organizer : s.nav.account} />
+
+      <div className="mt-auto flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5 rounded-[18px] border border-white/18 bg-white/10 p-4 text-white">
+        <span className="flex items-center justify-between text-[13px] font-semibold">
+          {s.points.title}
+          <span className="font-display text-xl text-gold">
+            {me.points} <span className="text-xs text-white/70">/ {settings.pointsForReward}</span>
+          </span>
+        </span>
+        <ProgressBar value={me.points} max={settings.pointsForReward} label={s.points.title} track="on-plum" />
+        <Link href="/account/points" className="self-start text-xs font-semibold text-white hover:underline">
+          {s.points.share}
+        </Link>
+      </div>
+      <SignOutButton />
+      </div>
+    </aside>
+  );
+}
