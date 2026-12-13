@@ -35,7 +35,7 @@ export const NAV: Record<AccountType, NavItem[]> = {
   organizer: [
     { href: '/org', label: s.nav.customers, short: s.navShort.customers, icon: ICONS.customers },
     gallery,
-    { href: '/org#credit', label: s.nav.purchases, short: s.navShort.purchases, icon: ICONS.credit },
+    { href: '/org/credit', label: s.nav.purchases, short: s.navShort.purchases, icon: ICONS.credit },
     { href: '/account/points', label: s.nav.points, icon: ICONS.points },
     account,
   ],

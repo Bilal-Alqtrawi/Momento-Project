@@ -6,5 +6,5 @@ export default async function OrgCreditPage({ searchParams }: { searchParams: Pr
   const pack = Number((await searchParams).pack);
   const user = await requireUser(`/org/credit/checkout?pack=${pack}`);
   const orderId = openOrder(user, 'orgPack', undefined, pack);
-  redirect(orderId ? `/checkout/${orderId}` : '/org#credit');
+  redirect(orderId ? `/checkout/${orderId}` : '/org/credit');
 }

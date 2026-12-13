@@ -156,7 +156,7 @@ export async function publish(id: string, slug: string, mode: 'trial' | 'pay'): 
 
   if (mode === 'pay') {
     if (user.type !== 'organizer') redirect(next);
-    if (!user.orgCredit?.balance) redirect('/org#credit');
+    if (!user.orgCredit?.balance) redirect('/org/credit');
     mutate((d) => {
       d.users.find((u) => u.id === user.id)!.orgCredit!.balance -= 1;
       const target = d.invitations.find((i) => i.id === id)!;

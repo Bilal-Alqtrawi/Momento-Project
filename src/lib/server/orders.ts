@@ -57,7 +57,7 @@ export function settle(d: Db, order: OrderRecord): void {
 
 /** وين بيروح المستخدم بعد الدفع الناجح، حسب نوع الطلب */
 export function afterPayment(order: OrderRecord): string {
-  if (order.type === 'orgPack') return '/org';
+  if (order.type === 'orgPack') return '/org/credit';
   const inv = db().invitations.find((i) => i.id === order.invitationId);
   if (!inv) return '/account';
   if (order.type === 'extraNames') return `/account/i/${inv.id}/guests`;

@@ -21,6 +21,7 @@ function toRow(card: InvitationCard, settings: Settings, now: number) {
   const date = formatShortDate(card.eventAt, card.timeZone);
   return {
     id: card.id,
+    shade: card.shade,
     title: cardTitle(card),
     occasion: S.occasions[card.occasion],
     date: date === formatShortDate(new Date(now).toISOString(), card.timeZone) ? S.today : date,
@@ -58,10 +59,11 @@ export function OrgInvitations({ cards, settings, now }: { cards: InvitationCard
   const c = S.columns;
 
   return (
-    <section aria-labelledby="org-list-title" className="flex flex-col gap-3.5 lg:rounded-3xl lg:bg-white lg:px-5.5 lg:py-5">
+    <section aria-labelledby="org-list-title" className="flex flex-col gap-3.5 lg:rounded-3xl lg:border lg:border-line lg:bg-white lg:px-5.5 lg:py-5 lg:shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="org-list-title" className="text-lg font-semibold max-lg:sr-only">
+        <h2 id="org-list-title" className="flex items-center gap-2.5 text-lg font-semibold max-lg:sr-only">
           {S.listTitle}
+          <span className="rounded-full bg-tint px-2.5 py-0.5 text-xs font-bold text-plum tabular-nums">{S.listCount(cards.length)}</span>
         </h2>
         <label className="flex items-center gap-2 rounded-[14px] bg-white px-3.5 has-focus-visible:outline-2 has-focus-visible:outline-orange max-lg:w-full lg:min-w-[260px] lg:rounded-full lg:border lg:border-line-strong">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-ink-3">
@@ -90,20 +92,26 @@ export function OrgInvitations({ cards, settings, now }: { cards: InvitationCard
               <thead>
                 <tr>
                   {[c.invite, c.occasion, c.date, c.status, c.views, c.names].map((label) => (
-                    <th key={label} scope="col" className="border-b border-line px-3 py-2.5 text-start text-xs font-semibold text-ink-3">
+                    <th key={label} scope="col" className="bg-surface/70 px-3 py-2.5 text-start text-xs font-semibold text-ink-3 first:rounded-s-xl">
                       {label}
                     </th>
                   ))}
-                  <th scope="col" className="border-b border-line">
+                  <th scope="col" className="rounded-e-xl bg-surface/70">
                     <span className="sr-only">{c.actions}</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.id} className="*:border-b *:border-line *:p-3 *:text-sm">
+                  <tr key={r.id} className="transition-colors *:border-b *:border-line *:p-3 *:text-sm last:*:border-0 hover:bg-tint-2/70">
                     <th scope="row" className="text-start font-bold">
-                      {r.title}
+                      <span className="flex items-center gap-3">
+                        {/* مصغّرة بلون درجة الدعوة */}
+                        <span aria-hidden className="relative h-10 w-7 shrink-0 rounded-md border border-line-strong" style={{ background: r.shade.bg }}>
+                          <span className="absolute inset-0.75 rounded-[3px] border opacity-70" style={{ borderColor: r.shade.accent }} />
+                        </span>
+                        {r.title}
+                      </span>
                     </th>
                     <td>{r.occasion}</td>
                     <td className="text-ink-2">{r.date}</td>

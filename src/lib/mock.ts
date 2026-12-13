@@ -74,6 +74,15 @@ export async function getOrgInvitations(): Promise<InvitationCard[]> {
   return getMyInvitations();
 }
 
+/** TODO(backend): GET /api/org/purchases. مشتريات باقات المنظّم، الأحدث أول */
+export async function getOrgPurchases(): Promise<{ id: string; pack: number; amount: number; status: 'pending' | 'paid' | 'failed'; createdAt: string }[]> {
+  const user = await requireUser();
+  return db()
+    .orders.filter((o) => o.userId === user.id && o.type === 'orgPack' && o.pack)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map(({ id, pack, amount, status, createdAt }) => ({ id, pack: pack!, amount, status, createdAt }));
+}
+
 export async function getInvitationForCard(id: string): Promise<{ card: InvitationCard; invitation: Invitation } | null> {
   const found = await findOwned(id);
   return found ? { card: toCard(found), invitation: toInvitation(found) } : null;

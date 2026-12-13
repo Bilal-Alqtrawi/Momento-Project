@@ -37,6 +37,7 @@
 | النقاط والإحالة | Points | M-Points | `/account/points` |
 | حسابي | Account | M-Account | `/account/settings` |
 | لوحة المنظّم | Org | M-Org | `/org` |
+| الرصيد والمشتريات (الرصيد، سجل الشراء، الباقات) | — | — | `/org/credit` |
 | شراء رصيد | OrgCheckout | — | `/org/credit/checkout` |
 | المحرر المتقدم | Editor | — | `/org/editor/:id` |
 | بطاقة فاضية | EditorBlank | — | `/org/editor/new` |

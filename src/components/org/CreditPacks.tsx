@@ -13,7 +13,7 @@ export function CreditPacks({ settings }: { settings: Settings }) {
   const featured = Math.floor(packs.length / 2);
 
   return (
-    <SectionCard id="credit" aria-labelledby="credit-title" className="scroll-mt-4">
+    <SectionCard id="packs" aria-labelledby="credit-title" className="scroll-mt-6 border border-line">
       <h2 id="credit-title" className="text-lg font-semibold">
         {S.buyCredit}
       </h2>

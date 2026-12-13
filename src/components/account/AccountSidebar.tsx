@@ -18,14 +18,6 @@ export function AccountSidebar({ me, settings }: { me: Me; settings: Settings })
         <Logo tone="light" height={58} />
       </Link>
 
-      {organizer && (
-        <span className="inline-flex items-center gap-1.5 self-center rounded-full border border-orange/45 bg-orange/18 px-3 py-1.25 text-xs font-bold text-orange-light">
-          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" className="fill-orange">
-            <path d="M12 1c1 6 4 9 10 11-6 1.2-9 4.3-10 11-1.2-6.4-4.3-9.6-10-11 6-1.2 9-5 10-11z" />
-          </svg>
-          {s.nav.organizer}
-        </span>
-      )}
 
       <SidebarNav type={me.type} label={organizer ? s.nav.organizer : s.nav.account} />
 
@@ -44,12 +36,20 @@ export function AccountSidebar({ me, settings }: { me: Me; settings: Settings })
       </div>
       <div className="flex items-center gap-2 rounded-[18px] p-1.5 ps-2">
         <Link href="/account/settings" className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1.5 hover:bg-white/8">
-          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-white font-display text-base font-bold text-plum shadow-on-plum-sm ring-2 ring-white/25">
+          <span aria-hidden className="relative grid size-10 shrink-0 place-items-center rounded-full bg-white font-display text-base font-bold text-plum shadow-on-plum-sm ring-2 ring-white/25">
             {me.name.trim().charAt(0)}
+            {/* علامة حساب المنظّم على الصورة بدل شارة منفصلة فوق القائمة */}
+            {organizer && (
+              <span className="absolute -end-1 -bottom-1 grid size-5 place-items-center rounded-full bg-orange ring-2 ring-plum-dark">
+                <svg viewBox="0 0 24 24" className="size-3 fill-white">
+                  <path d="M12 1c1 6 4 9 10 11-6 1.2-9 4.3-10 11-1.2-6.4-4.3-9.6-10-11 6-1.2 9-5 10-11z" />
+                </svg>
+              </span>
+            )}
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-bold text-white">{me.name}</span>
-            <span className="truncate text-xs text-white/65">{organizer ? s.nav.organizer : s.nav.customer}</span>
+            <span className={organizer ? 'truncate text-xs font-semibold text-orange-light' : 'truncate text-xs text-white/65'}>{organizer ? s.nav.organizer : s.nav.customer}</span>
           </span>
         </Link>
         <SignOutButton variant="sidebarIcon" />
