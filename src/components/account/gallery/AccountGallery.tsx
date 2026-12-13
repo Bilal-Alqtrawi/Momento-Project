@@ -161,17 +161,23 @@ function UseButton({ name }: { name: string }) {
 }
 
 function CustomCard({ price }: { price: string }) {
+  // جوال: سطر مختصر عشان القوالب تبيّن من أول شاشة. كمبيوتر: كرت بطول باقي الكروت
   return (
     <Link
       href={homeHref('ar', 'custom')}
-      className="group flex h-full min-h-80 flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-plum/30 bg-tint-2/60 p-8 text-center transition hover:border-plum/60 hover:bg-tint-2"
+      className="group flex h-full items-center gap-4 rounded-3xl border-2 border-dashed border-plum/30 bg-tint-2/60 p-4 transition hover:border-plum/60 hover:bg-tint-2 sm:min-h-80 sm:flex-col sm:justify-center sm:gap-3 sm:p-8 sm:text-center"
     >
-      <span className="grid size-16 place-items-center rounded-full bg-shine text-white shadow-cta motion-safe:transition-transform motion-safe:group-hover:scale-105">
-        <StarIcon className="size-7" />
+      <span className="grid size-12 shrink-0 place-items-center rounded-full bg-shine text-white shadow-cta motion-safe:transition-transform motion-safe:group-hover:scale-105 sm:size-16">
+        <StarIcon className="size-6 sm:size-7" />
       </span>
-      <span className="font-display text-lg font-bold text-plum">{S.customTitle}</span>
-      <span className="max-w-60 text-sm text-ink-2">{S.customBody(price)}</span>
-      <span className="mt-2 rounded-full border-[1.5px] border-plum px-4 py-2 text-sm font-bold text-plum transition group-hover:bg-plum group-hover:text-white">{S.customCta}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-none sm:items-center sm:gap-3">
+        <span className="font-display text-base font-bold text-plum sm:text-lg">{S.customTitle}</span>
+        <span className="text-[13px] text-ink-2 sm:max-w-60 sm:text-sm">{S.customBody(price)}</span>
+        <span className="mt-2 rounded-full border-[1.5px] border-plum px-4 py-2 text-sm font-bold text-plum transition group-hover:bg-plum group-hover:text-white max-sm:hidden">{S.customCta}</span>
+      </span>
+      <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="size-5 shrink-0 text-plum rtl:-scale-x-100 sm:hidden">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
     </Link>
   );
 }

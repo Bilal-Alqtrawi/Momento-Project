@@ -30,7 +30,7 @@ export default async function OrgCreditPage() {
     <>
       <PageHeader title={C.title} lead={C.lead} />
 
-      <div className="grid gap-3.5 lg:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] xl:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 lg:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] xl:items-start">
         <CreditCard balance={credit.balance} packSize={credit.packSize} settings={settings} buyHref="#packs" />
 
         <SectionCard aria-labelledby="history-title" className="border border-line">
@@ -40,8 +40,23 @@ export default async function OrgCreditPage() {
           {purchases.length === 0 ? (
             <p className="rounded-2xl bg-surface px-4 py-8 text-center text-sm text-ink-2">{C.historyEmpty}</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[420px] border-collapse text-sm">
+            <>
+              {/* جوال: قائمة بدل جدول عشان ما تطلع الصفحة عن الشاشة */}
+              <ul className="flex flex-col divide-y divide-line sm:hidden">
+                {purchases.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <span className="flex flex-col gap-0.5">
+                      <b className="text-sm">{S.packTitle(p.pack)}</b>
+                      <span className="text-xs text-ink-3 tabular-nums">{formatShortDate(p.createdAt, TIME_ZONE)}</span>
+                    </span>
+                    <span className="flex flex-col items-end gap-1">
+                      <span className="text-sm font-bold tabular-nums">{money(p.amount, settings)}</span>
+                      <Badge tone={TONE[p.status]} dot>{C.status[p.status]}</Badge>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <table className="w-full border-collapse text-sm max-sm:hidden">
                 <thead>
                   <tr>
                     {[C.columns.date, C.columns.pack, C.columns.amount, C.columns.status].map((label) => (
@@ -64,7 +79,7 @@ export default async function OrgCreditPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </>
           )}
         </SectionCard>
       </div>

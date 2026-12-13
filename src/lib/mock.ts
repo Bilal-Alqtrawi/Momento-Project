@@ -78,7 +78,8 @@ export async function getOrgInvitations(): Promise<InvitationCard[]> {
 export async function getOrgPurchases(): Promise<{ id: string; pack: number; amount: number; status: 'pending' | 'paid' | 'failed'; createdAt: string }[]> {
   const user = await requireUser();
   return db()
-    .orders.filter((o) => o.userId === user.id && o.type === 'orgPack' && o.pack)
+    // طلب معلّق بدون طريقة دفع = فتح صفحة الدفع وما كمّل، فما بينحسب شراء
+    .orders.filter((o) => o.userId === user.id && o.type === 'orgPack' && o.pack && !(o.status === 'pending' && !o.method))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map(({ id, pack, amount, status, createdAt }) => ({ id, pack: pack!, amount, status, createdAt }));
 }
