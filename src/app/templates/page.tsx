@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation';
-import { GALLERY_HREF } from '@/components/landing/nav';
+import { ACCOUNT_GALLERY_HREF, GALLERY_HREF } from '@/components/landing/nav';
+import { getSession } from '@/lib/mock';
 
-/** المعرض هو سكشن القوالب بصفحة الهبوط. هالمسار بيضل عشان الروابط القديمة */
-export default function TemplatesPage() {
-  redirect(GALLERY_HREF);
+/** الزائر بينزل على سكشن القوالب بالصفحة الرئيسية، وصاحب الحساب على المعرض جوا لوحته */
+export default async function TemplatesPage() {
+  const me = await getSession();
+  redirect(me ? ACCOUNT_GALLERY_HREF : GALLERY_HREF);
 }

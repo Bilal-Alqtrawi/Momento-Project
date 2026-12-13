@@ -5,12 +5,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ButtonLink, Sheet } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { ACCOUNT } from '@/lib/i18n';
-import { GALLERY_HREF } from '@/components/landing/nav';
+import { ACCOUNT_GALLERY_HREF } from '@/components/landing/nav';
 
 const S = ACCOUNT.ar.org;
 
 const OPTIONS = [
-  { href: GALLERY_HREF, title: S.easyTitle, desc: S.easyDesc, tag: S.easyTag, icon: 'M4 6h16M4 12h10M4 18h7', main: true },
+  { href: ACCOUNT_GALLERY_HREF, title: S.easyTitle, desc: S.easyDesc, tag: S.easyTag, icon: 'M4 6h16M4 12h10M4 18h7', main: true },
   // TODO: صفحة /org/editor/new (المحرر المتقدم) جاية
   { href: '/org/editor/new', title: S.advancedTitle, desc: S.advancedDesc, tag: '', icon: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5', main: false },
 ];

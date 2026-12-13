@@ -57,7 +57,7 @@ export function LoginForm({ next, demo }: { next: string; demo?: { password: str
 
       {demo && (
         <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-dashed border-plum/30 p-3.5 text-xs text-ink-3">
-          <span className="w-full text-center">حسابات تجريبية (تظهر أثناء التطوير فقط)</span>
+          <span className="w-full text-center">حسابات تجريبية</span>
           {demo.accounts.map((a) => (
             <Button
               key={a.email}

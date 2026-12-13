@@ -5,7 +5,7 @@ import { ACCOUNT } from '@/lib/i18n';
 import type { AccountType } from '@/lib/types';
 import { AccountHeader } from './AccountHeader';
 import { NAV, activeItem } from './nav';
-import { GALLERY_HREF } from '@/components/landing/nav';
+import { ACCOUNT_GALLERY_HREF } from '@/components/landing/nav';
 
 /** بياخد عنوان هيدر الجوال من الرابط الحالي */
 export function RouteHeader({ type, name }: { type: AccountType; name: string }) {
@@ -22,5 +22,5 @@ export function RouteHeader({ type, name }: { type: AccountType; name: string })
     return <AccountHeader title={name} action={{ href: '/org?new=1', label: ACCOUNT.ar.org.newInvite }} />;
   }
   const current = activeItem(items, pathname) ?? items[0];
-  return <AccountHeader title={current.label} action={{ href: GALLERY_HREF, label: ACCOUNT.ar.newInvite }} />;
+  return <AccountHeader title={current.label} action={{ href: ACCOUNT_GALLERY_HREF, label: ACCOUNT.ar.newInvite }} />;
 }

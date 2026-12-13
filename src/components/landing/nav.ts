@@ -18,8 +18,11 @@ export function homeHref(lang: Lang, hash?: string) {
 // TODO(backend): وصّل الزر بمسار المعرض لما تجهز رحلة اختيار القالب.
 export const START_HREF = '#templates';
 
-/** معرض القوالب = سكشن القوالب بصفحة الهبوط (ما إله صفحة لحاله) */
+/** معرض القوالب للزائر = سكشن القوالب بصفحة الهبوط */
 export const GALLERY_HREF = '/#templates';
+
+/** معرض القوالب لصاحب الحساب (عميل أو منظّم) = صفحة جوا لوحة التحكم */
+export const ACCOUNT_GALLERY_HREF = '/account/templates';
 
 // TODO(backend): صفحة التسجيل (/signup) لسا مش مبنية. نوع الحساب بيوصل كـ type=organizer.
 export const ORG_SIGNUP_HREF = '/signup?type=organizer';

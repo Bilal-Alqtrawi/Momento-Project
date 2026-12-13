@@ -1,6 +1,6 @@
 import { ACCOUNT } from '@/lib/i18n';
 import type { AccountType } from '@/lib/types';
-import { GALLERY_HREF } from '@/components/landing/nav';
+import { ACCOUNT_GALLERY_HREF } from '@/components/landing/nav';
 
 const s = ACCOUNT.ar;
 
@@ -22,7 +22,7 @@ export interface NavItem {
   icon: string;
 }
 
-const gallery: NavItem = { href: GALLERY_HREF, label: s.nav.gallery, short: s.navShort.gallery, icon: ICONS.gallery };
+const gallery: NavItem = { href: ACCOUNT_GALLERY_HREF, label: s.nav.gallery, short: s.navShort.gallery, icon: ICONS.gallery };
 const account: NavItem = { href: '/account/settings', label: s.nav.account, short: s.navShort.account, icon: ICONS.account };
 
 export const NAV: Record<AccountType, NavItem[]> = {
