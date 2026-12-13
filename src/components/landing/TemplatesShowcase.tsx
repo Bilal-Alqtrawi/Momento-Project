@@ -14,7 +14,7 @@ type Filter = 'all' | 'lux' | 'soft' | 'min' | 'katb';
 const FILTERS: Filter[] = ['all', 'lux', 'soft', 'min', 'katb'];
 const CAROUSEL_ARROW = 'absolute top-1/2 z-30 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-plum/15 bg-white text-plum shadow-sm not-aria-disabled:cursor-pointer not-aria-disabled:hover:bg-tint aria-disabled:opacity-40';
 
-const ART_BACKDROPS: Record<TemplateSummary['art'], string> = {
+export const ART_BACKDROPS: Record<TemplateSummary['art'], string> = {
   royal: 'from-rose-flap to-tint-2',
   pure: 'from-surface to-tint-2',
   night: 'from-ink/15 to-ink/5',
