@@ -16,11 +16,11 @@ export default function AccountLoading() {
         <Block className="h-5 w-80" />
       </div>
 
-      <div aria-hidden className="grid grid-cols-2 gap-2.5 lg:grid-cols-5 lg:gap-3.5">
+      <div aria-hidden className="grid grid-cols-2 gap-2.5 lg:grid-cols-[1.35fr_repeat(4,minmax(0,1fr))] lg:gap-3.5">
         {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className={cn('flex h-20 flex-col gap-2 rounded-[18px] bg-white p-3.5 lg:h-[89px] lg:rounded-[20px] lg:px-5 lg:py-4.5', i > 1 && 'max-lg:hidden')}>
+          <div key={i} className={cn('flex h-24 flex-col justify-between rounded-[22px] bg-white p-4 lg:h-[140px] lg:p-5', i > 1 && 'max-lg:hidden')}>
             <Block className="h-3.5 w-20" />
-            <Block className="h-7 w-12" />
+            <Block className="h-8 w-14" />
           </div>
         ))}
       </div>
@@ -40,8 +40,8 @@ export default function AccountLoading() {
 
       <div aria-hidden className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4 lg:gap-5">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="flex flex-col gap-3 rounded-[20px] border border-line bg-white p-2.5">
-            <Block className="h-36 rounded-xl" />
+          <div key={i} className="flex flex-col gap-3 rounded-[22px] border border-line bg-white p-2.5">
+            <Block className="h-44 rounded-[16px]" />
             <Block className="mx-1.5 h-6 w-1/3" />
             <Block className="mx-1.5 h-5 w-3/4" />
             <Block className="mx-1.5 mt-3 mb-1.5 h-10" />

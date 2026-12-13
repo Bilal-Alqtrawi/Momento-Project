@@ -515,6 +515,7 @@ export const ACCOUNT = {
       customers: 'دعوات العملاء',
       purchases: 'الرصيد والمشتريات',
       organizer: 'حساب منظّم',
+      customer: 'حساب عميل',
     },
     gallery: {
       lead: 'اختاروا قالباً واملؤوا بياناتكم، أو اطلبوا تصميماً خاصاً بكم.',
@@ -556,6 +557,9 @@ export const ACCOUNT = {
       trial: 'تجريبية',
       drafts: 'مسودات',
       totalViews: 'مجموع المشاهدات',
+      viewsHint: 'على كافة دعواتكم',
+      show: 'عرض',
+      showOf: (label: string) => `عرض: ${label}`,
     },
     tabs: {
       all: 'الكل',
@@ -860,6 +864,7 @@ export const ACCOUNT = {
       customers: 'My clients’ invitations',
       purchases: 'Balance & purchases',
       organizer: 'Organizer account',
+      customer: 'Customer account',
     },
     gallery: {
       lead: 'Pick a template and fill in your details, or request a custom design.',
@@ -901,6 +906,9 @@ export const ACCOUNT = {
       trial: 'Trial',
       drafts: 'Drafts',
       totalViews: 'Total views',
+      viewsHint: 'Across all your invitations',
+      show: 'View',
+      showOf: (label: string) => `Show: ${label}`,
     },
     tabs: {
       all: 'All',

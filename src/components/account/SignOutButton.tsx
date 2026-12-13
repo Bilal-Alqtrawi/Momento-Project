@@ -15,8 +15,15 @@ function Icon({ className }: { className?: string }) {
   );
 }
 
-function Submit({ variant }: { variant: 'sidebar' | 'icon' }) {
+function Submit({ variant }: { variant: 'sidebar' | 'sidebarIcon' | 'icon' }) {
   const { pending } = useFormStatus();
+  if (variant === 'sidebarIcon') {
+    return (
+      <button type="submit" disabled={pending} aria-label={LABEL} title={LABEL} className="grid size-10 shrink-0 place-items-center rounded-xl text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-50">
+        <Icon />
+      </button>
+    );
+  }
   if (variant === 'icon') {
     return (
       <button type="submit" disabled={pending} aria-label={LABEL} title={LABEL} className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-line-strong text-ink-2 hover:border-error/40 hover:text-error disabled:opacity-50">
@@ -33,7 +40,7 @@ function Submit({ variant }: { variant: 'sidebar' | 'icon' }) {
 }
 
 /** تسجيل الخروج: بالقائمة الجانبية (الكمبيوتر) أو أيقونة بهيدر الجوال */
-export function SignOutButton({ variant = 'sidebar' }: { variant?: 'sidebar' | 'icon' }) {
+export function SignOutButton({ variant = 'sidebar' }: { variant?: 'sidebar' | 'sidebarIcon' | 'icon' }) {
   return (
     <form action={signOut}>
       <Submit variant={variant} />

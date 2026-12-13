@@ -42,7 +42,18 @@ export function AccountSidebar({ me, settings }: { me: Me; settings: Settings })
           {s.points.share}
         </Link>
       </div>
-      <SignOutButton />
+      <div className="flex items-center gap-2 rounded-[18px] p-1.5 ps-2">
+        <Link href="/account/settings" className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-1.5 hover:bg-white/8">
+          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-white font-display text-base font-bold text-plum shadow-on-plum-sm ring-2 ring-white/25">
+            {me.name.trim().charAt(0)}
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-sm font-bold text-white">{me.name}</span>
+            <span className="truncate text-xs text-white/65">{organizer ? s.nav.organizer : s.nav.customer}</span>
+          </span>
+        </Link>
+        <SignOutButton variant="sidebarIcon" />
+      </div>
       </div>
     </aside>
   );

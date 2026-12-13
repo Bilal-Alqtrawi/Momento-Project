@@ -1,13 +1,19 @@
 import { ButtonLink } from '@/components/ui';
 import { ACCOUNT } from '@/lib/i18n';
+import { formatDay, formatWeekday } from '@/lib/format';
 import { PageHeader } from './PageHeader';
+
+/** منطقة الجدول اللي بينحسب فيها تاريخ اليوم */
+const TIME_ZONE = 'Asia/Jerusalem';
 import { ACCOUNT_GALLERY_HREF } from '@/components/landing/nav';
 
 export function DashboardHeader({ name }: { name: string }) {
   const s = ACCOUNT.ar;
+  const today = new Date().toISOString();
   return (
     <PageHeader
       large
+      eyebrow={`${formatWeekday(today, TIME_ZONE, 'ar')}، ${formatDay(today, TIME_ZONE)}`}
       title={
         <>
           {s.hello} {name}

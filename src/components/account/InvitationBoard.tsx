@@ -11,6 +11,7 @@ import { InvitationSort, type InvitationOrder } from './InvitationSort';
 import { BoardAlerts } from './BoardAlerts';
 import { NavIcon } from './NavIcon';
 import { InvitationCard } from './InvitationCard';
+import { BOARD_ID, selectBoardTab } from './boardTab';
 
 type TabValue = 'all' | BoardTab;
 
@@ -65,17 +66,13 @@ export function InvitationBoard({
   const visible = inTab(tab);
 
   function pick(v: TabValue) {
-    const url = new URL(window.location.href);
-    if (v === 'all') url.searchParams.delete('tab');
-    else url.searchParams.set('tab', v);
-    // بدون طلب جديد للخادم، و useSearchParams بيتحدّث لحاله
-    window.history.replaceState(null, '', url);
+    selectBoardTab(v);
   }
 
   const tabs = { items, value: tab, onChange: pick, label: s.tabs.tablistLabel };
 
   return (
-    <div className="flex min-w-0 flex-col gap-5">
+    <div id={BOARD_ID} className="flex min-w-0 scroll-mt-6 flex-col gap-5">
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2.5">
           <label className="flex min-h-11 min-w-0 flex-[1_1_18rem] items-center gap-2 rounded-xl border border-line bg-white px-3 text-ink-3 transition-colors hover:border-plum/30 focus-within:border-plum focus-within:ring-2 focus-within:ring-plum/10 max-sm:basis-full">

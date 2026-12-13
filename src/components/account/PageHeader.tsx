@@ -9,12 +9,15 @@ import { cn } from '@/lib/cn';
 export function PageHeader({
   title,
   lead,
+  eyebrow,
   action,
   large,
   mobile,
 }: {
   title: ReactNode;
   lead: ReactNode;
+  /** سطر صغير فوق العنوان (تاريخ اليوم بلوحة بطاقاتي) */
+  eyebrow?: ReactNode;
   action?: ReactNode;
   /** عنوان أكبر شوي (بطاقاتي) */
   large?: boolean;
@@ -24,6 +27,7 @@ export function PageHeader({
   return (
     <header className={cn('flex flex-wrap items-center justify-between gap-4', !mobile && 'max-lg:contents')}>
       <div className={cn('flex flex-col gap-1.5', !mobile && 'max-lg:sr-only')}>
+        {eyebrow && <span className="text-[13px] font-semibold text-plum">{eyebrow}</span>}
         <h1 className={cn('font-bold', large ? 'text-[32px]' : 'text-2xl lg:text-3xl')}>{title}</h1>
         <p className="text-[15px] text-ink-2">{lead}</p>
       </div>

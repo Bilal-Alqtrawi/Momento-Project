@@ -10,7 +10,8 @@ import type { Settings } from '@/lib/mock';
 import type { InvitationCard as Card, Lang } from '@/lib/types';
 import { QuickActions } from './QuickActions';
 import { CardThumb } from './CardThumb';
-import { cardActions, cardBadge, cardMeta, cardTitle, cardView, type CardAction } from './cardState';
+import { cardActions, cardBadge, cardMeta, cardTitle, cardView, type CardAction, type CardView } from './cardState';
+import { cn } from '@/lib/cn';
 
 export function InvitationCard({
   card,
@@ -90,23 +91,27 @@ export function InvitationCard({
   return (
     <>
       {layout === 'grid' ? (
-        <article className="flex min-w-0 flex-col gap-3 rounded-[20px] border border-line bg-white p-2.5 shadow-xs transition-[translate,border-color,box-shadow] duration-200 hover:border-plum/20 hover:shadow-card-sm motion-safe:hover:-translate-y-0.5 focus-within:border-plum/30 @2xl:grid @2xl:grid-cols-[32%_1fr_11rem] @2xl:items-center @2xl:gap-5 @2xl:pe-5">
+        <article className="group flex min-w-0 flex-col gap-3 rounded-[22px] border border-line bg-white p-2.5 shadow-xs transition-[translate,border-color,box-shadow] duration-300 ease-soft hover:border-plum/20 hover:shadow-card-sm motion-safe:hover:-translate-y-1 focus-within:border-plum/30 @2xl:grid @2xl:grid-cols-[32%_1fr_11rem] @2xl:items-center @2xl:gap-5 @2xl:pe-5">
           <h3 className="sr-only">{title}</h3>
           <div className="relative">
             <CardThumb card={card} layout="grid" lang={lang} />
+            <Badge tone={badge.tone} dot className={cn('absolute start-3.5 top-3.5 z-1 shadow-xs ring-1 ring-ink/5', badge.tone === 'warning' && 'text-warning-ink!')}>{badge.label}</Badge>
             <QuickActions card={card} title={title} onDelete={() => setConfirming(true)} />
           </div>
-          <div className="flex flex-col gap-2 px-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 @2xl:justify-start @2xl:gap-4">
-              <Badge tone={badge.tone} className={badge.tone === 'warning' ? 'text-warning-ink!' : undefined}>{badge.label}</Badge>
+          <div className="flex flex-col gap-2.5 px-1.5">
+            <div className="flex items-start justify-between gap-3">
+              <p className="flex min-w-0 items-start gap-1.5 text-[13px] leading-5 text-ink-2">
+                <MetaIcon view={view} />
+                <span>{cardMeta(card, view, settings, now, lang)}</span>
+              </p>
               {view !== 'draft' && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-2 tabular-nums">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-tint-2 px-2.5 py-1 text-xs font-bold text-plum tabular-nums">
                   <EyeIcon />
-                  {isTrial ? s.viewsOf(views, card.trialLimit) : views} {ACCOUNT[lang].views}
+                  {isTrial ? s.viewsOf(views, card.trialLimit) : views}
+                  <span className="sr-only">{ACCOUNT[lang].views}</span>
                 </span>
               )}
             </div>
-            <p className="text-[13px] leading-5 text-ink-2">{cardMeta(card, view, settings, now, lang)}</p>
             {isTrial && (
               <ProgressBar className="h-1!" value={card.viewsTotal} max={card.trialLimit} label={s.viewsBar} tone={view === 'stopped' ? 'error' : 'orange'} />
             )}
@@ -153,9 +158,24 @@ export function InvitationCard({
   );
 }
 
+/** أيقونة السطر الرمادي: تقويم للمناسبة، ساعة للمسودة والتجربة، صورة للذكرى */
+function MetaIcon({ view }: { view: CardView }) {
+  const d =
+    view === 'draft' || view === 'trial' || view === 'stopped'
+      ? 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'
+      : view === 'live' || view === 'locked'
+        ? 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'
+        : 'M4 5h16v14H4zM4 15l4-4 5 5M14 13l2-2 4 4M15.5 8.5h.01';
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-4 shrink-0 text-ink-3">
+      <path d={d} />
+    </svg>
+  );
+}
+
 function EyeIcon() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4 text-plum">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-3.5">
       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
       <circle cx="12" cy="12" r="3" />
     </svg>
