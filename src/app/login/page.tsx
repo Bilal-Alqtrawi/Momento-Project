@@ -13,7 +13,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (me) redirect(me.type === 'organizer' ? '/org' : '/account');
 
   const demo =
-    process.env.NODE_ENV === 'production'
+    // TODO(backend): أخفوها بالإطلاق الحقيقي بـ HIDE_DEMO=1
+    process.env.HIDE_DEMO === '1'
       ? undefined
       : { password: DEMO_PASSWORD, accounts: [{ email: 'sara@email.com', label: 'حساب عميل' }, { email: 'studio@email.com', label: 'حساب منظّم' }] };
 
