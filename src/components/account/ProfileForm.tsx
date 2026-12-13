@@ -37,7 +37,7 @@ export function ProfileForm({ name, phone, email }: { name: string; phone: strin
       <h2 id="profile-title" className="text-[15px] font-semibold lg:text-lg">
         {S.profileTitle}
       </h2>
-      <div className="grid gap-3 lg:grid-cols-2 lg:gap-3.5">
+      <div className="grid gap-4 lg:grid-cols-2 lg:gap-x-4 lg:gap-y-5">
         <Field label={S.name} value={values.name} onChange={(e) => set('name', e.target.value)} autoComplete="name" required />
         <Field
           label={S.phone}
@@ -60,7 +60,8 @@ export function ProfileForm({ name, phone, email }: { name: string; phone: strin
           required
         />
       </div>
-      <Button type="submit" disabled={state === 'busy'} className="lg:self-start">
+      <div className="flex border-line lg:mt-1 lg:border-t lg:pt-5">
+      <Button type="submit" disabled={state === 'busy'} className="max-lg:w-full">
         {state === 'saved' ? (
           S.saved
         ) : (
@@ -70,6 +71,7 @@ export function ProfileForm({ name, phone, email }: { name: string; phone: strin
           </>
         )}
       </Button>
+      </div>
       <p role="status" className="sr-only">
         {state === 'saved' ? S.saved : ''}
       </p>

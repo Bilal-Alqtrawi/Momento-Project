@@ -47,13 +47,14 @@ export function NotificationPrefsCard({ initial, trialReminderAt }: { initial: N
         <span className="lg:hidden">{S.notifyTitleShort}</span>
         <span className="max-lg:hidden">{S.notifyTitle}</span>
       </h2>
+      <div className="flex flex-col divide-y divide-line">
       {rows.map((row) => (
         <Checkbox
           key={row.key}
           disabled={busy}
           checked={prefs[row.key]}
           onChange={(e) => toggle(row.key, e.target.checked)}
-          className="flex-row-reverse justify-between py-1"
+          className="flex-row-reverse justify-between gap-4 py-3 first:pt-1 last:pb-1"
           label={
             <>
               <span className="lg:hidden">{row.short}</span>
@@ -62,6 +63,7 @@ export function NotificationPrefsCard({ initial, trialReminderAt }: { initial: N
           }
         />
       ))}
+      </div>
       {failed && (
         <p role="alert" className="text-sm text-error">
           {S.saveError}

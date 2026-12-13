@@ -26,10 +26,19 @@ export default async function AccountSettingsPage() {
     .map((c) => ACCOUNT.ar.card.title(c.occasion, t(c.bride, 'ar'), t(c.groom, 'ar')));
 
   return (
-    <div className="flex max-w-[980px] flex-col gap-3.5 lg:gap-7">
-      <PageHeader title={ACCOUNT.ar.nav.account} lead={S.lead} />
+    // كمبيوتر عريض: عمودين (البيانات والإشعارات | الدخول والخروج) بدل عمود ضيق على جنب.
+    // max-xl:contents بيخلي الترتيب على الجوال زي ما هو (order-1، order-2)
+    <div className="flex flex-col gap-3.5 lg:gap-7 xl:grid xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:items-start">
+      <div className="max-xl:contents xl:col-span-2">
+        <PageHeader title={ACCOUNT.ar.nav.account} lead={S.lead} />
+      </div>
 
-      <ProfileForm name={me.name} phone={me.phone} email={me.email} />
+      <div className="max-xl:contents xl:flex xl:flex-col xl:gap-7">
+        <ProfileForm name={me.name} phone={me.phone} email={me.email} />
+        <NotificationPrefsCard initial={me.notificationPrefs} trialReminderAt={settings.trialReminderAt} />
+      </div>
+
+      <div className="max-xl:contents xl:flex xl:flex-col xl:gap-7">
 
       <SectionCard aria-labelledby="login-title" className="border border-line max-lg:order-1">
         <h2 id="login-title" className="text-lg font-semibold max-lg:sr-only">
@@ -55,9 +64,8 @@ export default async function AccountSettingsPage() {
         )}
       </SectionCard>
 
-      <NotificationPrefsCard initial={me.notificationPrefs} trialReminderAt={settings.trialReminderAt} />
-
       <AccountExit publishedTitles={publishedTitles} />
+      </div>
     </div>
   );
 }

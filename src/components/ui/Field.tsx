@@ -20,8 +20,8 @@ export function Field({ label, hint, error, optional, className, id, ...rest }: 
   const inputId = id ?? autoId;
   const msgId = `${inputId}-msg`;
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={inputId} className={cn('text-xs font-semibold', error ? 'text-error' : 'text-ink-2')}>
+    <div className={cn('flex flex-col gap-2', className)}>
+      <label htmlFor={inputId} className={cn('text-[13px] leading-5 font-semibold', error ? 'text-error' : 'text-ink-2')}>
         {label}
         {optional && <span className="ms-1 font-normal text-ink-3">(اختياري)</span>}
       </label>
