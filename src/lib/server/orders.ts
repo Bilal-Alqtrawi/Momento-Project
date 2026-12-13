@@ -14,20 +14,21 @@ function priceOf(type: OrderRecord['type'], pack?: number): number | null {
 }
 
 /** بيرجّع نفس الطلب المعلّق إذا موجود، عشان ما تتكرر الطلبات */
-export function openOrder(user: UserRecord, type: OrderRecord['type'], invitationId?: string, pack?: number): string | null {
+export async function openOrder(user: UserRecord, type: OrderRecord['type'], invitationId?: string, pack?: number): Promise<string | null> {
   const amount = priceOf(type, pack);
   if (amount === null) return null;
+  const data = await db();
   if (type === 'orgPack') {
     if (user.type !== 'organizer') return null;
   } else {
-    const inv = db().invitations.find((i) => i.id === invitationId && i.ownerId === user.id);
+    const inv = data.invitations.find((i) => i.id === invitationId && i.ownerId === user.id);
     if (!inv || (type === 'invitation' && inv.paid)) return null;
   }
 
-  const same = db().orders.find((o) => o.userId === user.id && o.type === type && o.invitationId === invitationId && o.pack === pack && o.status !== 'paid');
+  const same = data.orders.find((o) => o.userId === user.id && o.type === type && o.invitationId === invitationId && o.pack === pack && o.status !== 'paid');
   if (same) return same.id;
   const order: OrderRecord = { id: randomUUID().slice(0, 8), userId: user.id, type, invitationId, pack, amount, status: 'pending', createdAt: new Date().toISOString() };
-  mutate((d) => void d.orders.push(order));
+  await mutate((d) => void d.orders.push(order));
   return order.id;
 }
 
@@ -56,9 +57,9 @@ export function settle(d: Db, order: OrderRecord): void {
 }
 
 /** وين بيروح المستخدم بعد الدفع الناجح، حسب نوع الطلب */
-export function afterPayment(order: OrderRecord): string {
+export function afterPayment(order: OrderRecord, data: Db): string {
   if (order.type === 'orgPack') return '/org/credit';
-  const inv = db().invitations.find((i) => i.id === order.invitationId);
+  const inv = data.invitations.find((i) => i.id === order.invitationId);
   if (!inv) return '/account';
   if (order.type === 'extraNames') return `/account/i/${inv.id}/guests`;
   if (order.type === 'memoryExtension') return `/account/i/${inv.id}/memory`;

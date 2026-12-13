@@ -13,8 +13,8 @@ type MePatch = Partial<Pick<Me, 'name' | 'phone' | 'email' | 'notificationPrefs'
 export async function updateMe(patch: MePatch): Promise<{ ok: true }> {
   const user = await requireUser();
   const email = patch.email?.trim().toLowerCase();
-  if (email && db().users.some((u) => u.id !== user.id && u.email.toLowerCase() === email)) throw new Error('email taken');
-  mutate((d) => {
+  if (email && (await db()).users.some((u) => u.id !== user.id && u.email.toLowerCase() === email)) throw new Error('email taken');
+  await mutate((d) => {
     const me = d.users.find((u) => u.id === user.id)!;
     if (patch.name?.trim()) me.name = patch.name.trim();
     if (patch.phone !== undefined) me.phone = patch.phone.trim();
@@ -27,7 +27,7 @@ export async function updateMe(patch: MePatch): Promise<{ ok: true }> {
 export async function deleteAccount(): Promise<void> {
   const user = await requireUser();
   await endSession();
-  mutate((d) => {
+  await mutate((d) => {
     d.users = d.users.filter((u) => u.id !== user.id);
     d.invitations = d.invitations.filter((i) => i.ownerId !== user.id);
   });
@@ -36,7 +36,7 @@ export async function deleteAccount(): Promise<void> {
 export async function requestReward(kind: 'freeInvitation' | 'cash'): Promise<{ ok: true }> {
   const user = await requireUser();
   if (user.points < SETTINGS.pointsForReward) throw new Error('not enough points');
-  mutate((d) => {
+  await mutate((d) => {
     const me = d.users.find((u) => u.id === user.id)!;
     me.points -= SETTINGS.pointsForReward;
     if (kind === 'freeInvitation') me.freeInvites += 1;
@@ -48,7 +48,7 @@ export async function submitReview(input: { invitationId: string; stars: number;
   const inv = await findOwned(input.invitationId);
   if (!inv) throw new Error('not found');
   const stars = Math.min(5, Math.max(1, Math.round(input.stars)));
-  mutate((d) => {
+  await mutate((d) => {
     d.reviews.push({ invitationId: inv.id, stars, text: String(input.text).slice(0, 600), consent: Boolean(input.consent), createdAt: new Date().toISOString() });
     d.invitations.find((i) => i.id === inv.id)!.reviewed = true;
   });
@@ -64,7 +64,7 @@ export async function submitCustomRequest(input: {
   files: File[];
 }): Promise<{ ok: true }> {
   const files = await Promise.all(input.files.filter((f) => f.type.startsWith('image/')).slice(0, 5).map((f) => saveUpload(f, 'image')));
-  mutate((d) => {
+  await mutate((d) => {
     d.customRequests.push({
       name: String(input.name).slice(0, 80),
       phone: String(input.phone).slice(0, 30),

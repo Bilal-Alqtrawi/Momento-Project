@@ -58,5 +58,5 @@ export function toCard(inv: InvitationRecord): InvitationCard {
 /** الدعوة إذا كانت ملك المستخدم (أو الزائر) الحالي، وإلا null */
 export async function findOwned(id: string): Promise<InvitationRecord | null> {
   const owners = await ownerIds();
-  return db().invitations.find((i) => i.id === id && owners.includes(i.ownerId)) ?? null;
+  return (await db()).invitations.find((i) => i.id === id && owners.includes(i.ownerId)) ?? null;
 }

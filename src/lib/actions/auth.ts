@@ -16,7 +16,7 @@ export interface AuthState {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const text = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
-const byEmail = (email: string) => db().users.find((u) => u.email.toLowerCase() === email.toLowerCase());
+const byEmail = async (email: string) => (await db()).users.find((u) => u.email.toLowerCase() === email.toLowerCase());
 
 /** مسارات داخلية بس، عشان ?next ما يودّي لموقع برّا */
 const safeNext = (value: string) => (/^\/(?![/\\])[^\s\\]*$/.test(value) ? value : null);
@@ -36,7 +36,7 @@ async function createUser(input: Pick<UserRecord, 'name' | 'email' | 'phone' | '
     ledger: [],
     ...(input.type === 'organizer' && { orgCredit: { balance: 0, packSize: SETTINGS.orgPacks[0].count } }),
   };
-  mutate((d) => void d.users.push(user));
+  await mutate((d) => void d.users.push(user));
   return user;
 }
 
@@ -50,7 +50,7 @@ export async function signUp(_state: AuthState, form: FormData): Promise<AuthSta
 
   if (name.length < 2) errors.name = 'يرجى إدخال الاسم';
   if (!EMAIL.test(email)) errors.email = 'يرجى إدخال بريد إلكتروني صحيح';
-  else if (byEmail(email)) errors.email = 'هذا البريد مسجّل مسبقاً، يمكنكم تسجيل الدخول';
+  else if (await byEmail(email)) errors.email = 'هذا البريد مسجّل مسبقاً، يمكنكم تسجيل الدخول';
   if (!/^\+?[\d\s-]{9,17}$/.test(phone)) errors.phone = 'يرجى إدخال رقم واتساب صحيح';
   if (password.length < 8) errors.password = 'يجب ألا تقل كلمة المرور عن 8 أحرف';
   if (!form.get('terms')) errors.terms = 'تلزم الموافقة على الشروط للمتابعة';
@@ -67,7 +67,7 @@ export async function signUp(_state: AuthState, form: FormData): Promise<AuthSta
 }
 
 export async function signIn(_state: AuthState, form: FormData): Promise<AuthState> {
-  const user = byEmail(text(form, 'email'));
+  const user = await byEmail(text(form, 'email'));
   const password = String(form.get('password') ?? '');
   if (!user?.passwordHash || !checkPassword(password, user.passwordHash)) {
     return { errors: { form: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' } };
@@ -86,7 +86,7 @@ export async function signInWithProvider(_state: AuthState, form: FormData): Pro
   const name = text(form, 'name');
   if (!EMAIL.test(email)) return { errors: { email: 'يرجى إدخال بريد إلكتروني صحيح' } };
 
-  let user = byEmail(email);
+  let user = await byEmail(email);
   // حساب بكلمة مرور ما بينفتح من المحاكاة
   if (user?.passwordHash) return { errors: { email: 'هذا البريد مسجّل بكلمة مرور، يرجى تسجيل الدخول بها' } };
   if (!user) {

@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { FlowHeader } from '@/components/flow/FlowHeader';
 import { Button, ButtonLink } from '@/components/ui';
 import { confirmLocalPayment } from '@/lib/actions/orders';
+import { db } from '@/lib/server/db';
 import { afterPayment } from '@/lib/server/orders';
 import { getOrder } from '@/lib/mock';
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: 'بانتظار تأكيد الدفع
 export default async function PayPendingPage({ params }: { params: Promise<{ orderId: string }> }) {
   const data = await getOrder((await params).orderId);
   if (!data) notFound();
-  if (data.order.status === 'paid') redirect(afterPayment(data.order));
+  if (data.order.status === 'paid') redirect(afterPayment(data.order, await db()));
 
   return (
     <div className="flex min-h-dvh flex-col bg-tint">

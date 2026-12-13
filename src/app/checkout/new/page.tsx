@@ -6,6 +6,6 @@ import { requireUser } from '@/lib/server/session';
 export default async function NewOrderPage({ searchParams }: { searchParams: Promise<{ type?: string; invitation?: string }> }) {
   const { type, invitation = '' } = await searchParams;
   const user = await requireUser(`/checkout/new?invitation=${encodeURIComponent(invitation)}&type=${encodeURIComponent(type ?? '')}`);
-  const orderId = type === 'invitation' || type === 'extraNames' || type === 'memoryExtension' ? openOrder(user, type, invitation) : null;
+  const orderId = type === 'invitation' || type === 'extraNames' || type === 'memoryExtension' ? await openOrder(user, type, invitation) : null;
   redirect(orderId ? `/checkout/${orderId}` : '/account');
 }

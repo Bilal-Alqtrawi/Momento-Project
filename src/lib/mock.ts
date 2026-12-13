@@ -36,13 +36,13 @@ export async function getFeaturedTemplates(): Promise<TemplateSummary[]> {
 
 /** TODO(backend): GET /api/invitations/:slug */
 export async function getInvitation(slug: string): Promise<Invitation | null> {
-  const found = db().invitations.find((i) => i.publishedAt && i.slug === slug);
+  const found = (await db()).invitations.find((i) => i.publishedAt && i.slug === slug);
   return found ? toInvitation(found) : null;
 }
 
 /** TODO(backend): GET /api/invitations/:slug/guests/:guestSlug */
 export async function getGuest(invitation: Invitation, guestSlug: string): Promise<Guest | null> {
-  return db().invitations.find((i) => i.id === invitation.id)?.guests.find((g) => g.slug === guestSlug) ?? null;
+  return (await db()).invitations.find((i) => i.id === invitation.id)?.guests.find((g) => g.slug === guestSlug) ?? null;
 }
 
 function publicMe(u: UserRecord): Me {
@@ -65,7 +65,7 @@ const newestFirst = (a: InvitationRecord, b: InvitationRecord) => b.createdAt.lo
 
 export async function getMyInvitations(): Promise<InvitationCard[]> {
   const user = await requireUser();
-  return db().invitations.filter((i) => i.ownerId === user.id).sort(newestFirst).map(toCard);
+  return (await db()).invitations.filter((i) => i.ownerId === user.id).sort(newestFirst).map(toCard);
 }
 
 export async function getOrgInvitations(): Promise<InvitationCard[]> {
@@ -77,7 +77,7 @@ export async function getOrgInvitations(): Promise<InvitationCard[]> {
 /** TODO(backend): GET /api/org/purchases. مشتريات باقات المنظّم، الأحدث أول */
 export async function getOrgPurchases(): Promise<{ id: string; pack: number; amount: number; status: 'pending' | 'paid' | 'failed'; createdAt: string }[]> {
   const user = await requireUser();
-  return db()
+  return (await db())
     // طلب معلّق بدون طريقة دفع = فتح صفحة الدفع وما كمّل، فما بينحسب شراء
     .orders.filter((o) => o.userId === user.id && o.type === 'orgPack' && o.pack && !(o.status === 'pending' && !o.method))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -139,7 +139,7 @@ export const DEMO_LINKS = [
 /** آخر مسودة للمستخدم أو الزائر، لكرت "المسودة محفوظة" بصفحة التسجيل */
 export async function getPendingDraft(): Promise<InvitationCard | null> {
   const owners = await ownerIds();
-  const draft = db().invitations.filter((i) => owners.includes(i.ownerId) && !i.publishedAt).sort(newestFirst)[0];
+  const draft = (await db()).invitations.filter((i) => owners.includes(i.ownerId) && !i.publishedAt).sort(newestFirst)[0];
   return draft ? toCard(draft) : null;
 }
 
@@ -153,7 +153,8 @@ export async function getEditable(id: string) {
 /** رابط مقترح فريد من أسماء العروسين */
 export async function suggestSlug(invitation: Invitation): Promise<string> {
   const root = slugify([invitation.bride.en || invitation.bride.ar, invitation.groom.en || invitation.groom.ar].join(' '), 'invite');
-  const taken = (slug: string) => db().invitations.some((i) => i.slug === slug && i.id !== invitation.id);
+  const { invitations } = await db();
+  const taken = (slug: string) => invitations.some((i) => i.slug === slug && i.id !== invitation.id);
   let slug = root.length < 3 ? root + '-invite' : root;
   for (let n = 2; taken(slug); n++) slug = root + '-' + n;
   return slug;
@@ -161,8 +162,9 @@ export async function suggestSlug(invitation: Invitation): Promise<string> {
 
 export async function getOrder(id: string) {
   const user = await requireUser('/checkout/' + id);
-  const order = db().orders.find((o) => o.id === id && o.userId === user.id);
+  const data = await db();
+  const order = data.orders.find((o) => o.id === id && o.userId === user.id);
   if (!order) return null;
-  const inv = db().invitations.find((i) => i.id === order.invitationId);
+  const inv = data.invitations.find((i) => i.id === order.invitationId);
   return { order, card: inv ? toCard(inv) : null, templateId: inv?.templateId, userName: user.name, freeInvites: user.freeInvites };
 }

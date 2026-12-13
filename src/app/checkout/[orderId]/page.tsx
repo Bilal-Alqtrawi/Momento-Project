@@ -8,6 +8,7 @@ import { ButtonLink } from '@/components/ui';
 import { findTemplate } from '@/lib/catalog';
 import { formatNumber, formatShortDate } from '@/lib/format';
 import { t } from '@/lib/i18n';
+import { db } from '@/lib/server/db';
 import { afterPayment } from '@/lib/server/orders';
 import { getOrder, getSettings } from '@/lib/mock';
 
@@ -19,7 +20,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ order
   const [data, settings] = await Promise.all([getOrder(orderId), getSettings()]);
   if (!data) notFound();
   const { order, card, templateId, userName, freeInvites } = data;
-  if (order.status === 'paid') redirect(afterPayment(order));
+  if (order.status === 'paid') redirect(afterPayment(order, await db()));
 
   const amount = `${formatNumber(order.amount)} ${settings.currency}`;
   const back = order.type === 'orgPack' ? '/org' : order.type === 'invitation' ? `/create/${order.invitationId}/review` : '/account';

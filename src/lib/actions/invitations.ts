@@ -49,7 +49,7 @@ export async function createDraft(templateSlug: string, form: FormData): Promise
     guests: [],
     album: { photos: [], coverId: null, thanks: '' },
   };
-  mutate((d) => void d.invitations.push(inv));
+  await mutate((d) => void d.invitations.push(inv));
   redirect(`/create/${inv.id}`);
 }
 
@@ -74,7 +74,7 @@ export async function saveDraft(id: string, input: DraftInput): Promise<{ ok: bo
   // الدعوة المدفوعة ما بتنقل لتاريخ فايت (بتصير ذكرى وبينقفل التعديل)
   if (inv.paid && (!eventAt || Date.parse(eventAt) <= Date.now())) return { ok: false };
 
-  mutate((d) => {
+  await mutate((d) => {
     const target = d.invitations.find((i) => i.id === id)!;
     Object.assign(target, {
       templateId: findTemplate(input.templateId).slug,
@@ -125,14 +125,14 @@ export async function uploadDraftFile(id: string, kind: 'image' | 'audio', file:
 export async function deleteDraft(id: string): Promise<void> {
   const inv = await findOwned(id);
   if (!inv || inv.publishedAt) throw new Error('not a draft');
-  mutate((d) => {
+  await mutate((d) => {
     d.invitations = d.invitations.filter((i) => i.id !== id);
   });
 }
 
 export async function checkSlug(id: string, slug: string): Promise<'ok' | 'invalid' | 'taken'> {
   if (!SLUG_PATTERN.test(slug)) return 'invalid';
-  return db().invitations.some((i) => i.slug === slug && i.id !== id) ? 'taken' : 'ok';
+  return (await db()).invitations.some((i) => i.slug === slug && i.id !== id) ? 'taken' : 'ok';
 }
 
 /**
@@ -145,7 +145,7 @@ export async function publish(id: string, slug: string, mode: 'trial' | 'pay'): 
   if (publishIssues(inv).length) return { error: 'يرجى استكمال البيانات الأساسية قبل النشر' };
   const finalSlug = inv.publishedAt ? inv.slug : slug;
   if (!inv.publishedAt && (await checkSlug(id, finalSlug)) !== 'ok') return { error: 'يرجى اختيار رابط آخر' };
-  mutate((d) => {
+  await mutate((d) => {
     d.invitations.find((i) => i.id === id)!.slug = finalSlug;
   });
 
@@ -157,7 +157,7 @@ export async function publish(id: string, slug: string, mode: 'trial' | 'pay'): 
   if (mode === 'pay') {
     if (user.type !== 'organizer') redirect(next);
     if (!user.orgCredit?.balance) redirect('/org/credit');
-    mutate((d) => {
+    await mutate((d) => {
       d.users.find((u) => u.id === user.id)!.orgCredit!.balance -= 1;
       const target = d.invitations.find((i) => i.id === id)!;
       target.paid = true;
@@ -167,7 +167,7 @@ export async function publish(id: string, slug: string, mode: 'trial' | 'pay'): 
   }
 
   if (!inv.publishedAt) {
-    mutate((d) => {
+    await mutate((d) => {
       d.invitations.find((i) => i.id === id)!.publishedAt = new Date().toISOString();
       const referrer = d.users.find((u) => u.referralCode === user.referredBy && u.id !== user.id);
       referrer?.ledger.push({ id: randomUUID(), initials: user.name.slice(0, 1), reason: 'نشر صديق دعوة تجريبية', createdAt: new Date().toISOString(), delta: 0, status: 'pending' });
@@ -178,9 +178,9 @@ export async function publish(id: string, slug: string, mode: 'trial' | 'pay'): 
 
 /** عدّاد بس، بدون أي معلومة عن مين فتح. مشاهدات صاحب الدعوة ما بتنحسب */
 export async function recordView(slug: string): Promise<void> {
-  const inv = db().invitations.find((i) => i.publishedAt && i.slug === slug);
+  const inv = (await db()).invitations.find((i) => i.publishedAt && i.slug === slug);
   if (!inv || (await currentUser())?.id === inv.ownerId) return;
-  mutate((d) => {
+  await mutate((d) => {
     d.invitations.find((i) => i.id === inv.id)!.views++;
   });
 }

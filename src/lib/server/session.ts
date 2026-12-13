@@ -19,8 +19,10 @@ const options = (days: number) => ({
 
 export async function currentUser(): Promise<UserRecord | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  const id = token ? db().sessions[token] : undefined;
-  return db().users.find((u) => u.id === id) ?? null;
+  if (!token) return null;
+  const data = await db();
+  const id = data.sessions[token];
+  return data.users.find((u) => u.id === id) ?? null;
 }
 
 export async function requireUser(next?: string): Promise<UserRecord> {
@@ -50,7 +52,7 @@ export async function startSession(userId: string): Promise<void> {
   const jar = await cookies();
   const visitor = jar.get(VISITOR_COOKIE)?.value;
   const token = randomBytes(24).toString('base64url');
-  mutate((d) => {
+  await mutate((d) => {
     d.sessions[token] = userId;
     const user = d.users.find((u) => u.id === userId);
     if (visitor && user) {
@@ -66,6 +68,6 @@ export async function startSession(userId: string): Promise<void> {
 export async function endSession(): Promise<void> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
-  if (token) mutate((d) => void delete d.sessions[token]);
+  if (token) await mutate((d) => void delete d.sessions[token]);
   jar.delete(SESSION_COOKIE);
 }
