@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Logo } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -99,31 +100,35 @@ export function HeroPhonesDesktop({ className }: { className?: string }) {
   );
 }
 
-/** الجوال: جهاز واحد مقصوص من تحت، عليه غلاف الدعوة والختم */
-export function HeroPhoneMobile({ className }: { className?: string }) {
+/**
+ * الجوال: جهاز واحد بيتلاشى من تحت جوا الخلفية البيضا، عليه غلاف الدعوة والختم.
+ * الجهاز نفسه رابط للدعوة التجريبية، لأنه مكتوب عليه "اضغطوا لفتح الدعوة".
+ */
+export function HeroPhoneMobile({ className, href, label }: { className?: string; href: string; label: string }) {
   const stageRef = usePhoneEntrance();
 
   return (
-    <div
-      ref={stageRef}
-      aria-hidden
-      className={cn(
-        'hero-phone-enter relative z-2 mt-3 -mb-15 h-75 w-55 rounded-t-[34px] bg-ink px-2 pt-2 shadow-device-plum',
-        className,
-      )}
-    >
-      <div className="relative flex h-full flex-col items-center justify-center gap-2 rounded-t-[27px] bg-hero">
-        <span className="absolute inset-x-2.5 top-2.5 bottom-0 rounded-t-[20px] border border-b-0 border-gold/60" />
-        <span className="text-[10px] text-white/70">إلى حضرة</span>
-        <span className="font-display text-base font-bold text-white">الأستاذ أحمد وعائلته</span>
-        <span className="relative mt-2.5 size-14.5">
-          <span className="absolute inset-0 rounded-full border-2 border-gold opacity-0 motion-safe:animate-seal-pulse motion-safe:[animation-iteration-count:2]" />
-          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-seal shadow-lg ring-2 ring-gold">
-            <StarIcon className="size-6 fill-gold" />
+    <div ref={stageRef} className={cn('hero-phone-enter relative z-2 mt-3 -mb-15', className)}>
+      <Link
+        href={href}
+        aria-label={label}
+        className="group block h-75 w-55 rounded-t-[34px] bg-ink px-2 pt-2 shadow-device-plum [mask-image:linear-gradient(to_bottom,black_72%,transparent)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-soft motion-safe:active:scale-[0.98]"
+      >
+        <div aria-hidden className="relative flex h-full flex-col items-center justify-center gap-2 rounded-t-[27px] bg-hero">
+          {/* النوتش */}
+          <span className="absolute inset-x-0 top-2 mx-auto h-4.5 w-16 rounded-full bg-ink" />
+          <span className="absolute inset-x-2.5 top-2.5 bottom-0 rounded-t-[20px] border border-b-0 border-gold/60" />
+          <span className="text-[10px] text-white/70">إلى حضرة</span>
+          <span className="font-display text-base font-bold text-white">الأستاذ أحمد وعائلته</span>
+          <span className="relative mt-2.5 size-14.5 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 motion-safe:group-active:scale-95">
+            <span className="absolute inset-0 rounded-full border-2 border-gold opacity-0 motion-safe:animate-seal-pulse" />
+            <span className="absolute inset-0 flex items-center justify-center rounded-full bg-seal shadow-lg ring-2 ring-gold">
+              <StarIcon className="size-6 fill-gold" />
+            </span>
           </span>
-        </span>
-        <span className="mt-2 text-[11px] text-white/80">اضغطوا لفتح الدعوة</span>
-      </div>
+          <span className="mt-2 text-[11px] text-white/80">اضغطوا لفتح الدعوة</span>
+        </div>
+      </Link>
     </div>
   );
 }

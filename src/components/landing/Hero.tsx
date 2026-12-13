@@ -87,7 +87,7 @@ export function Hero({ lang = 'ar', trialViews, demoHref, account }: { lang?: La
               ))}
             </p>
 
-            <HeroPhoneMobile className="lg:hidden" />
+            <HeroPhoneMobile className="lg:hidden" href={demoHref} label={s.tryReal} />
           </div>
 
           <HeroPhonesDesktop className="hidden lg:flex" />
