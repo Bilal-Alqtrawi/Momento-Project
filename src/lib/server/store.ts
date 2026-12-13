@@ -1,31 +1,51 @@
 /**
  * مكان حفظ البيانات الوهمية:
  * - محلياً: ملفات بـ .data/
- * - على الاستضافة (Vercel): Redis عن طريق Upstash، لأن القرص هناك للقراءة بس
+ * - على الاستضافة (Vercel): Redis، لأن القرص هناك للقراءة بس
  *   وكل طلب ممكن يروح لنسخة خادم مختلفة.
- * بيشتغل Redis تلقائياً لما تكون متغيراته موجودة (بتنضاف لحالها من تكامل Upstash على Vercel).
+ * بيشتغل Redis تلقائياً لما تكون متغيراته موجودة (بتنضاف لحالها من تكامل Redis على Vercel).
  * TODO(backend): بيتبدّل بقاعدة البيانات والتخزين الحقيقي.
  */
 import 'server-only';
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { createClient } from 'redis';
 
 export const DATA_DIR = path.join(process.cwd(), '.data');
 
-const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// نوعين: REST (Upstash: KV_REST_API_* أو UPSTASH_REDIS_REST_*) أو اتصال عادي (REDIS_URL، تكامل Redis على Vercel)
+const REST_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const REST_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const TCP_URL = process.env.REDIS_URL;
 const PREFIX = 'momento:';
 
-export const usesRedis = Boolean(REDIS_URL && REDIS_TOKEN);
+const usesRest = Boolean(REST_URL && REST_TOKEN);
+export const usesRedis = usesRest || Boolean(TCP_URL);
 
 if (!usesRedis && process.env.VERCEL) {
-  console.warn('[momento] لا يوجد Redis: البيانات لن تُحفظ بين الطلبات على Vercel. أضيفوا تكامل Upstash Redis للمشروع.');
+  console.warn('[momento] لا يوجد Redis: البيانات لن تُحفظ بين الطلبات على Vercel. أضيفوا تكامل Redis للمشروع.');
 }
 
-async function redis<T>(command: (string | number)[]): Promise<T> {
-  const res = await fetch(REDIS_URL!, {
+type TcpClient = ReturnType<typeof createClient>;
+const shared = globalThis as unknown as { __momentoRedis?: Promise<TcpClient> };
+
+/** اتصال واحد لكل نسخة خادم، وبيتجدد إذا انقطع */
+function tcp(): Promise<TcpClient> {
+  shared.__momentoRedis ??= createClient({ url: TCP_URL })
+    .on('error', (e) => console.error('[momento] Redis:', e))
+    .connect()
+    .catch((e) => {
+      shared.__momentoRedis = undefined;
+      throw e;
+    }) as Promise<TcpClient>;
+  return shared.__momentoRedis;
+}
+
+async function redis<T>(command: string[]): Promise<T> {
+  if (!usesRest) return (await tcp()).sendCommand(command) as Promise<T>;
+  const res = await fetch(REST_URL!, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
+    headers: { Authorization: `Bearer ${REST_TOKEN}` },
     body: JSON.stringify(command),
     cache: 'no-store',
   });
