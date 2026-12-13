@@ -53,7 +53,8 @@ export function AccountGallery({ templates, settings }: { templates: TemplateSum
           items={OCCASIONS.map((o) => ({ value: o, label: S.occasions[o], count: byOccasion(o).length }))}
           value={occasion}
           onChange={setOccasion}
-          className="max-sm:gap-5 max-sm:overflow-x-auto max-sm:scrollbar-none"
+          // جوال: التبويبات بتتمرر، والطرف بيتلاشى كإشارة إنه في تبويبات كمان
+          className="max-sm:gap-5 max-sm:overflow-x-auto max-sm:scrollbar-none max-sm:pe-10 max-sm:[mask-image:linear-gradient(to_right,transparent,black_2.5rem)]"
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div role="group" aria-label={S.stylesLabel} className="flex flex-wrap gap-2">

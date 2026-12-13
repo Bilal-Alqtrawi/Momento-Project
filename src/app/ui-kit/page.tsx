@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Badge, Button, ButtonLink, CopyButton, Field, Logo, LogoMark, ProgressBar } from '@/components/ui';
+import { Badge, BrandLoader, Button, ButtonLink, CopyButton, Field, Logo, LogoMark, ProgressBar } from '@/components/ui';
 import { CheckboxDemo, SegmentedDemo, SheetDemo, StarRatingDemo, TabsDemo } from './demos';
 
 export const metadata: Metadata = { title: 'المكونات', robots: { index: false } };
@@ -133,6 +133,16 @@ export default function UiKitPage() {
           <Field label="اسم العروس" defaultValue="سارة" />
           <Field label="سطر العائلات" optional placeholder="يتشرّف آل ... وآل ... بدعوتكم" hint="بيظهر فوق الأسماء" />
           <Field label="رابط دعوتكم" dir="ltr" defaultValue="sara mohammad" error="حروف إنجليزية صغيرة وأرقام وشَرطة بس" />
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-xl font-semibold">التحميل والتنقّل</h2>
+        <p className="text-sm text-ink-2">
+          BrandLoader بملفات loading.tsx. شريط التقدّم أعلى الصفحة (NavigationProgress) بيشتغل لحاله مع أي رابط داخلي، و ButtonLink بيبدّل نصه بمؤشر دوران لحد ما الصفحة تجهز.
+        </p>
+        <div className="rounded-3xl border border-line bg-white py-10">
+          <BrandLoader />
         </div>
       </section>
 

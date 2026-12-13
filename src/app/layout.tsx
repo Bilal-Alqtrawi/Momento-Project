@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Alexandria, Amiri, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import { Suspense } from 'react';
+import { NavigationProgress } from '@/components/ui/NavigationProgress';
 import './globals.css';
 
 const alexandria = Alexandria({
@@ -39,7 +41,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl" className={`${alexandria.variable} ${plex.variable} ${amiri.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }

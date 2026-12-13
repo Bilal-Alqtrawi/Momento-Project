@@ -10,3 +10,5 @@ export { ProgressBar } from './ProgressBar';
 export { CopyButton } from './CopyButton';
 export { StarRating } from './StarRating';
 export { Checkbox } from './Checkbox';
+export { BrandLoader } from './BrandLoader';
+export { NavigationProgress } from './NavigationProgress';

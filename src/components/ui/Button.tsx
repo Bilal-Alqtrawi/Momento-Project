@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { LinkPending } from './LinkPending';
 
 export type ButtonVariant =
   | 'primary' | 'secondary' | 'neutral' | 'dark' | 'danger' | 'ghost' | 'light' | 'outline-light' | 'warning' | 'danger-solid';
@@ -50,9 +51,11 @@ export function Button({ variant = 'primary', size = 'md', icon, className, chil
 /** نفس شكل الزر بس كرابط */
 export function ButtonLink({ variant = 'primary', size = 'md', icon, className, children, ...rest }: Common & ComponentProps<typeof Link>) {
   return (
-    <Link className={cn(base, variants[variant], sizes[size], className)} {...rest}>
-      {icon}
-      {children}
+    <Link className={cn(base, 'relative', variants[variant], sizes[size], className)} {...rest}>
+      <LinkPending>
+        {icon}
+        {children}
+      </LinkPending>
     </Link>
   );
 }
