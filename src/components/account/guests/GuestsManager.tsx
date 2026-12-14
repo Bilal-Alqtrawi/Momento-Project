@@ -1,13 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { Button, ButtonLink, ProgressBar, Sheet } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { formatNumber } from '@/lib/format';
 import { ACCOUNT } from '@/lib/i18n';
-import { addGuest, getInvitationGuests, importGuests, removeGuest } from '@/lib/actions/guests';
+import { addGuest, importGuests, removeGuest } from '@/lib/actions/guests';
 import { exportGuestLinks, type GuestInput } from '@/lib/guests';
 import type { Settings } from '@/lib/mock';
 import type { Guest, Invitation, InvitationCard } from '@/lib/types';
@@ -31,20 +31,24 @@ export function GuestsManager({
   settings: Settings;
 }) {
   const notify = useToast();
-  const [guests, setGuests] = useState(initialGuests);
+  const guests = initialGuests;
   const [selected, setSelected] = useState(initialGuests[0]?.slug);
   const [removing, setRemoving] = useState<Guest | null>(null);
   const [busy, setBusy] = useState(false);
+  const [buying, setBuying] = useState(false);
+  const [blocks, setBlocks] = useState(1);
+  const names = blocks * settings.extraNamesBlock;
+  const price = blocks * settings.extraNamesPrice;
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
 
   const limit = card.guestsLimit || settings.includedNames;
   const used = guests.length;
-  const left = limit - used;
+  const left = Math.max(0, limit - used);
   const atLimit = left <= 0;
   const nearLimit = !atLimit && left <= 10;
-  const people = guests.reduce((sum, g) => sum + g.partySize, 0);
+  const people = useMemo(() => guests.reduce((sum, g) => sum + g.partySize, 0), [guests]);
   const current = guests.find((g) => g.slug === selected) ?? guests[0];
   const title = cardTitle(card, 'ar');
   const displayBase = `momento.app/i/${card.slug}`;
@@ -68,7 +72,6 @@ export function GuestsManager({
   function add(input: GuestInput) {
     return run(async () => {
       const guest = await addGuest(card.id, input);
-      setGuests(await getInvitationGuests(card.id));
       setSelected(guest.slug);
       notify('تمت إضافة الضيف');
     });
@@ -79,7 +82,6 @@ export function GuestsManager({
     const { slug } = removing;
     const ok = await run(async () => {
       await removeGuest(card.id, slug);
-      setGuests(await getInvitationGuests(card.id));
     });
     if (ok) notify('تم حذف الضيف');
     setRemoving(null);
@@ -109,9 +111,7 @@ export function GuestsManager({
     }
     await run(async () => {
       const result = await importGuests(card.id, decodeCsv(await file.arrayBuffer()));
-      const next = await getInvitationGuests(card.id);
-      setGuests(next);
-      if (result.added) setSelected(next[0]?.slug);
+      if (result.firstSlug) setSelected(result.firstSlug);
       setNotice(s.imported(result.added, result.invalid, result.overLimit));
     });
   }
@@ -210,18 +210,17 @@ export function GuestsManager({
               {s.nearLimit(left)}
             </p>
           )}
-          {atLimit && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-shine px-4.5 py-4 text-white">
-              <div className="flex flex-col gap-0.5">
-                <p className="text-[15px] font-bold">{s.atLimitTitle(limit)}</p>
-                <p className="text-[13px] text-white/80">{s.atLimitBody(settings.extraNamesBlock)}</p>
-              </div>
-              {/* TODO(backend): POST /api/orders { type: 'extraNames' } وبيرجّع /checkout/:orderId (صفحة الدفع جاية) */}
-              <ButtonLink href={`/checkout/new?invitation=${card.id}&type=extraNames`} variant="light">
-                {s.addBlock(settings.extraNamesBlock, `${formatNumber(settings.extraNamesPrice)} ${settings.currency}`)}
-              </ButtonLink>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-tint px-4 py-3">
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-bold text-plum">
+                {atLimit ? s.atLimitTitle(limit) : `المتبقي من الدعوات المخصصة بالأسماء: ${left}`}
+              </p>
+              <p className="text-[13px] text-ink-2">
+                أول {settings.includedNames} اسم مجانًا، وكل {settings.extraNamesBlock} أسماء إضافية مقابل {settings.extraNamesPrice} {settings.currency}
+              </p>
             </div>
-          )}
+            <Button size="sm" disabled={busy} onClick={() => setBuying(true)}>شراء دعوات إضافية</Button>
+          </div>
 
           <div ref={listRef} tabIndex={-1} className="border-t border-line">
             {used ? (
@@ -233,8 +232,8 @@ export function GuestsManager({
                     path={`/i/${card.slug}/${g.slug}`}
                     displayLink={`${displayBase}/${g.slug}`}
                     selected={g.slug === current?.slug}
-                    onSelect={() => setSelected(g.slug)}
-                    onRemove={() => setRemoving(g)}
+                    onSelect={setSelected}
+                    onRemove={setRemoving}
                   />
                 ))}
               </ul>
@@ -247,6 +246,21 @@ export function GuestsManager({
 
         <GuestPreview invitation={invitation} guest={current} />
       </div>
+
+      <Sheet open={buying} onClose={() => setBuying(false)} title="شراء دعوات إضافية">
+        <h2 className="text-lg font-bold">شراء دعوات إضافية بالأسماء</h2>
+        <p className="text-sm text-ink-2">الرصيد لهذه الدعوة فقط. كل {settings.extraNamesBlock} أسماء مقابل {settings.extraNamesPrice} {settings.currency}.</p>
+        <div className="flex items-center justify-between rounded-2xl bg-tint p-3">
+          <Button variant="neutral" aria-label="تقليل الكمية" disabled={blocks <= 1} onClick={() => setBlocks(n => n - 1)}>−</Button>
+          <output className="font-bold text-plum">{formatNumber(names)} دعوة</output>
+          <Button variant="neutral" aria-label="زيادة الكمية" onClick={() => setBlocks(n => n + 1)}>+</Button>
+        </div>
+        <div aria-live="polite" className="flex flex-col gap-2 text-sm">
+          <p className="flex justify-between">إجمالي الأسماء بعد الشراء <strong>{formatNumber(limit + names)}</strong></p>
+          <p className="flex justify-between border-t border-line pt-3 font-bold">المبلغ المطلوب <span>{formatNumber(price)} {settings.currency}</span></p>
+        </div>
+        <ButtonLink prefetch={false} href={`/checkout/new?invitation=${card.id}&type=extraNames&names=${names}`}>متابعة الدفع</ButtonLink>
+      </Sheet>
 
       <Sheet open={!!removing} onClose={() => !busy && setRemoving(null)} title={s.deleteTitle}>
         <h2 className="text-lg font-bold">{s.deleteTitle}</h2>

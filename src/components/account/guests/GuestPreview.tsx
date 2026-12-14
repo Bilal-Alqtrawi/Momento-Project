@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Artboard } from '@/components/studio/Artboard';
 import { Cover } from '@/components/invitation/Cover';
 import { ACCOUNT } from '@/lib/i18n';
 import type { Guest, Invitation } from '@/lib/types';
@@ -16,14 +17,30 @@ export function GuestPreview({ invitation, guest }: { invitation: Invitation; gu
         <div aria-hidden inert className="relative flex h-full items-start justify-center overflow-hidden rounded-[32px]">
           {/* 390×809 مصغّرة لعرض الإطار 242 */}
           <div className="relative h-[809px] w-[390px] shrink-0 origin-top scale-[0.6205]">
-            <Cover inv={invitation} lang="ar" guestLine={guest ? fullName(guest) : null} opening={false} onOpen={noop} onSkip={noop} embedded />
+            {invitation.design ? (
+              <Artboard inv={invitation} face="cover" lang="ar" guest={guest ? fullName(guest) : null} />
+            ) : (
+              <Cover
+                inv={invitation}
+                lang="ar"
+                guestLine={guest ? fullName(guest) : null}
+                opening={false}
+                onOpen={noop}
+                onSkip={noop}
+                embedded
+              />
+            )}
           </div>
         </div>
       </div>
       {guest && (
         <>
           <p className="text-xs text-ink-3">{s.previewSeats(s.seats(guest.partySize))}</p>
-          <Link href={`/i/${invitation.slug}/${guest.slug}`} target="_blank" className="text-[13px] font-semibold text-plum hover:text-plum-deep">
+          <Link
+            href={`/i/${invitation.slug}/${guest.slug}`}
+            target="_blank"
+            className="text-[13px] font-semibold text-plum hover:text-plum-deep"
+          >
             {s.openFull}
           </Link>
         </>

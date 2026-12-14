@@ -1,6 +1,8 @@
 'use server';
 
 /** TODO(backend): /api/invitations/:id/guests و /memory. الخادم بيتحقق من الملكية والحدود */
+import { MEMORY_ENABLED } from '@/lib/features';
+import { revalidatePath } from 'next/cache';
 import { randomUUID } from 'node:crypto';
 import { parseCsv } from '../csv';
 import { GUEST_CSV_HEADER, type GuestInput } from '../guests';
@@ -13,8 +15,17 @@ import { slugify } from '../slug';
 import type { Guest } from '../types';
 
 async function change<T>(id: string, apply: (inv: InvitationRecord) => T): Promise<T> {
-  if (!(await findOwned(id))) throw new Error('not found');
-  return mutate((d) => apply(d.invitations.find((i) => i.id === id)!));
+  const owned = await findOwned(id);
+  if (!owned) throw new Error('not found');
+  const result = await mutate((d) => {
+    const inv = d.invitations.find((i) => i.id === id && i.ownerId === owned.ownerId);
+    if (!inv) throw new Error('not found');
+    return apply(inv);
+  });
+  revalidatePath('/account/i/' + id + '/guests');
+  revalidatePath('/account');
+  revalidatePath('/org');
+  return result;
 }
 
 /** محجوزة لأنها صفحات تحت /i/:slug */
@@ -53,12 +64,8 @@ export async function removeGuest(id: string, slug: string): Promise<void> {
   });
 }
 
-export async function getInvitationGuests(id: string): Promise<Guest[]> {
-  return (await findOwned(id))?.guests ?? [];
-}
-
 /** رفع قائمة CSV: اللقب، الاسم، عدد الأشخاص. بيوقف عند الحد. TODO(backend): xlsx */
-export async function importGuests(id: string, csv: string): Promise<{ added: number; invalid: number; overLimit: number }> {
+export async function importGuests(id: string, csv: string): Promise<{ firstSlug?: string; added: number; invalid: number; overLimit: number }> {
   const rows = parseCsv(csv);
   if (rows[0]?.[1]?.trim() === GUEST_CSV_HEADER[1]) rows.shift();
   const valid: GuestInput[] = [];
@@ -74,11 +81,12 @@ export async function importGuests(id: string, csv: string): Promise<{ added: nu
     // من آخر الملف لأوله، عشان تطلع القائمة بنفس ترتيب الملف
     const taken = valid.slice(0, room).reverse();
     taken.forEach((input) => insert(inv, input));
-    return { added: taken.length, invalid, overLimit: Math.max(0, valid.length - room) };
+    return { firstSlug: taken.length ? inv.guests[0].slug : undefined, added: taken.length, invalid, overLimit: Math.max(0, valid.length - room) };
   });
 }
 
 export async function uploadMemoryPhoto(id: string, file: File): Promise<{ id: string; src: string }> {
+  if (!MEMORY_ENABLED) throw new Error('not found');
   const inv = await findOwned(id);
   if (!inv || inv.album.photos.length >= SETTINGS.maxMemoryPhotos) throw new Error('limit');
   const photo = { id: randomUUID(), src: await saveUpload(file, 'image') };
@@ -89,6 +97,7 @@ export async function uploadMemoryPhoto(id: string, file: File): Promise<{ id: s
 }
 
 export async function removeMemoryPhoto(id: string, photoId: string): Promise<void> {
+  if (!MEMORY_ENABLED) throw new Error('not found');
   await change(id, (inv) => {
     const photos = inv.album.photos.filter((p) => p.id !== photoId);
     inv.album = { ...inv.album, photos, coverId: inv.album.coverId === photoId ? (photos[0]?.id ?? null) : inv.album.coverId };
@@ -96,12 +105,14 @@ export async function removeMemoryPhoto(id: string, photoId: string): Promise<vo
 }
 
 export async function setMemoryCover(id: string, photoId: string): Promise<void> {
+  if (!MEMORY_ENABLED) throw new Error('not found');
   await change(id, (inv) => {
     inv.album = { ...inv.album, coverId: photoId };
   });
 }
 
 export async function setMemoryThanks(id: string, thanks: string): Promise<void> {
+  if (!MEMORY_ENABLED) throw new Error('not found');
   await change(id, (inv) => {
     inv.album = { ...inv.album, thanks: String(thanks).slice(0, 600) };
   });

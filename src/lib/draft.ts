@@ -3,7 +3,7 @@ import type { Invitation } from './types';
 
 export type DraftInput = Pick<
   Invitation,
-  | 'templateId' | 'occasion' | 'lang' | 'coverMode' | 'opening' | 'cover' | 'bride' | 'groom' | 'families' | 'intro'
+  | 'design' | 'templateId' | 'occasion' | 'lang' | 'coverMode' | 'opening' | 'cover' | 'bride' | 'groom' | 'families' | 'intro'
   | 'closing' | 'note' | 'eventAt' | 'venue' | 'address' | 'mapUrl' | 'showCountdown' | 'showMapButton' | 'music'
 > & { shadeId: string };
 
@@ -12,8 +12,11 @@ export const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 export type EditorStep = 'cover' | 'names' | 'date' | 'text' | 'music';
 
 /** الأشياء اللي بتوقف النشر (product-rules: النشر والدفع) */
-export function publishIssues(d: Pick<Invitation, 'bride' | 'groom' | 'eventAt' | 'venue' | 'coverMode' | 'cover'>): { step: EditorStep; message: string }[] {
+export function publishIssues(d: Pick<Invitation, 'bride' | 'groom' | 'eventAt' | 'venue' | 'coverMode' | 'cover' | 'design'>): { step: EditorStep; message: string }[] {
   const issues: { step: EditorStep; message: string }[] = [];
+  if (d.design && !d.design.layers.some(l => l.face === 'inside' && !l.hidden && l.opacity > 0)) {
+    issues.push({ step: 'cover', message: 'أضيفوا عناصر لداخل الدعوة قبل النشر' });
+  }
   if (d.coverMode === 'photo' && !d.cover) issues.push({ step: 'cover', message: 'لم تُرفع صورة الغلاف' });
   if (!d.bride.ar.trim() || !d.groom.ar.trim()) issues.push({ step: 'names', message: 'اسم العروس واسم العريس مطلوبان' });
   if (!d.eventAt) issues.push({ step: 'date', message: 'تاريخ المناسبة ووقتها مطلوبان' });

@@ -1,7 +1,10 @@
 'use server';
 
 /** TODO(backend): POST/PATCH /api/invitations. المسودة، الحفظ التلقائي، النشر، وعدّاد المشاهدات */
+import { initialDesign } from '../studio';
+import { sanitizeDesign } from '../server/design';
 import { randomUUID } from 'node:crypto';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { findTemplate, READY_TEXTS, templateShades } from '../catalog';
 import { publishIssues, SLUG_PATTERN, type DraftInput } from '../draft';
@@ -16,18 +19,22 @@ export async function createDraft(templateSlug: string, form: FormData): Promise
   const template = findTemplate(templateSlug);
   const shades = templateShades(template.slug);
   const user = await currentUser();
+  const advanced = form.get('editor') === 'advanced';
+  if (advanced && user?.type !== 'organizer') redirect('/account');
+  const blank = form.get('blank') === '1';
   const ownerId = await ensureOwnerId();
   const now = new Date().toISOString();
   const inv: InvitationRecord = {
     id: randomUUID().slice(0, 8),
     slug: '',
     ownerId,
+    design: advanced ? initialDesign(blank,template.slug) : undefined,
     templateId: template.slug,
     shade: shades.find((s) => s.id === form.get('shade')) ?? shades[0],
     occasion: template.occasions[0],
     lang: 'ar',
     coverMode: 'opening',
-    opening: READY_TEXTS.opening[0],
+    opening: advanced ? { ar: 'بسم الله الرحمن الرحيم' } : READY_TEXTS.opening[0],
     bride: { ar: '' },
     groom: { ar: '' },
     intro: READY_TEXTS.intro[0],
@@ -50,6 +57,7 @@ export async function createDraft(templateSlug: string, form: FormData): Promise
     album: { photos: [], coverId: null, thanks: '' },
   };
   await mutate((d) => void d.invitations.push(inv));
+  if (advanced) redirect(`/org/editor/${inv.id}`);
   redirect(`/create/${inv.id}`);
 }
 
@@ -66,18 +74,28 @@ function addMonths(iso: string, months: number): number {
   return d.getTime();
 }
 
-export async function saveDraft(id: string, input: DraftInput): Promise<{ ok: boolean }> {
+export async function saveDraft(id: string, input: DraftInput, revision: number): Promise<{ ok: boolean; revision?: number; conflict?: boolean }> {
   const inv = await findOwned(id);
   if (!inv || !canEdit(inv)) return { ok: false };
+  const design = input.design == null ? undefined : sanitizeDesign(input.design);
+  if (design === null) return { ok: false };
+  if (inv.design || input.design) {
+    const user = await currentUser();
+    if (!inv.design || !design || user?.type !== 'organizer' || inv.ownerId !== user.id) return { ok: false };
+  }
   const shade = templateShades(input.templateId).find((s) => s.id === input.shadeId);
   const eventAt = Number.isNaN(Date.parse(input.eventAt)) ? '' : input.eventAt;
   // الدعوة المدفوعة ما بتنقل لتاريخ فايت (بتصير ذكرى وبينقفل التعديل)
   if (inv.paid && (!eventAt || Date.parse(eventAt) <= Date.now())) return { ok: false };
 
-  await mutate((d) => {
-    const target = d.invitations.find((i) => i.id === id)!;
+  return mutate((d) => {
+    const target = d.invitations.find((i) => i.id === id && i.ownerId === inv.ownerId);
+    if (!target || !canEdit(target)) return { ok: false };
+    if ((target.revision ?? 0) !== revision) return { ok: false, conflict: true };
     Object.assign(target, {
+      revision: revision + 1,
       templateId: findTemplate(input.templateId).slug,
+      design: design ?? undefined,
       shade: shade ?? target.shade,
       occasion: ['wedding', 'engagement', 'katb'].includes(input.occasion) ? input.occasion : target.occasion,
       lang: input.lang === 'both' ? 'both' : 'ar',
@@ -109,8 +127,8 @@ export async function saveDraft(id: string, input: DraftInput): Promise<{ ok: bo
       music: input.music && isUpload(input.music.src) ? { src: input.music.src, title: clip(input.music.title, 80) } : null,
       updatedAt: new Date().toISOString(),
     } satisfies Partial<InvitationRecord>);
+    return { ok: true, revision: target.revision };
   });
-  return { ok: true };
 }
 
 export async function uploadDraftFile(id: string, kind: 'image' | 'audio', file: File): Promise<{ src: string } | { error: string }> {
@@ -126,8 +144,12 @@ export async function deleteDraft(id: string): Promise<void> {
   const inv = await findOwned(id);
   if (!inv || inv.publishedAt) throw new Error('not a draft');
   await mutate((d) => {
+    const draft = d.invitations.find(i=>i.id===id && i.ownerId===inv.ownerId);
+    if (!draft || draft.publishedAt) throw new Error('not a draft');
     d.invitations = d.invitations.filter((i) => i.id !== id);
   });
+  revalidatePath('/account');
+  revalidatePath('/org');
 }
 
 export async function checkSlug(id: string, slug: string): Promise<'ok' | 'invalid' | 'taken'> {
@@ -156,10 +178,14 @@ export async function publish(id: string, slug: string, mode: 'trial' | 'pay'): 
 
   if (mode === 'pay') {
     if (user.type !== 'organizer') redirect(next);
+    if (inv.paid) redirect(`/i/${finalSlug}/published`);
     if (!user.orgCredit?.balance) redirect('/org/credit');
     await mutate((d) => {
-      d.users.find((u) => u.id === user.id)!.orgCredit!.balance -= 1;
       const target = d.invitations.find((i) => i.id === id)!;
+      if (target.paid) return;
+      const credit = d.users.find((u) => u.id === user.id)?.orgCredit;
+      if (!credit || credit.balance < 1) redirect('/org/credit');
+      credit.balance -= 1;
       target.paid = true;
       target.publishedAt ??= new Date().toISOString();
     });

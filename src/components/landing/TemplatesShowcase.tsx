@@ -1,27 +1,20 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ART_BACKDROPS } from './backdrops';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Sheet } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { SITE, t } from '@/lib/i18n';
 import type { Lang, TemplateSummary } from '@/lib/types';
 import type { Settings } from '@/lib/mock';
-import { BookTemplate } from './BookTemplate';
+import { TemplatePreview } from './TemplatePreview';
 import { ChevronIcon, EyeIcon } from './icons';
 import { TemplateArt } from './TemplateArt';
 
 type Filter = 'all' | 'lux' | 'soft' | 'min' | 'katb';
 const FILTERS: Filter[] = ['all', 'lux', 'soft', 'min', 'katb'];
-const CAROUSEL_ARROW = 'absolute top-1/2 z-30 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-plum/15 bg-white text-plum shadow-sm not-aria-disabled:cursor-pointer not-aria-disabled:hover:bg-tint aria-disabled:opacity-40';
-
-export const ART_BACKDROPS: Record<TemplateSummary['art'], string> = {
-  royal: 'from-rose-flap to-tint-2',
-  pure: 'from-surface to-tint-2',
-  night: 'from-ink/15 to-ink/5',
-  rose: 'from-rose to-tint-2',
-  katb: 'from-gold-light/30 to-ivory',
-  wax: 'from-plum/15 to-tint-2',
-};
+const CAROUSEL_ARROW =
+  'absolute top-1/2 z-30 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-plum/15 bg-white text-plum shadow-sm not-aria-disabled:cursor-pointer not-aria-disabled:hover:bg-tint aria-disabled:opacity-40';
 
 /** "كتب كتاب" تصنيف مناسبة، والباقي أسلوب */
 function matches(tpl: TemplateSummary, filter: Filter) {
@@ -62,7 +55,9 @@ export function TemplatesShowcase({ lang, templates, settings }: { lang: Lang; t
       </div>
 
       <div className="w-full">
-        <p aria-live="polite" className="sr-only">{s.resultCount(shown.length)}</p>
+        <p aria-live="polite" className="sr-only">
+          {s.resultCount(shown.length)}
+        </p>
         {shown.length === 0 ? (
           <p className="mx-auto max-w-264 rounded-2xl border border-line bg-white px-6 py-14 text-center text-sm text-ink-2">{s.empty}</p>
         ) : (
@@ -71,10 +66,14 @@ export function TemplatesShowcase({ lang, templates, settings }: { lang: Lang; t
       </div>
 
       {activeFilter !== 'all' && (
-        <Button variant="secondary" size="lg" onClick={() => {
-          setActiveFilter('all');
-          allFilterRef.current?.focus();
-        }}>
+        <Button
+          variant="secondary"
+          size="lg"
+          onClick={() => {
+            setActiveFilter('all');
+            allFilterRef.current?.focus();
+          }}
+        >
           {s.all}
         </Button>
       )}
@@ -94,18 +93,21 @@ function TemplatesCarousel({ lang, templates, settings }: { lang: Lang; template
   useLayoutEffect(() => {
     const rail = railRef.current;
     if (!rail || lastIndex < 1) return;
-    rail.scrollLeft = direction * (rail.scrollWidth - rail.clientWidth) * initialIndex / lastIndex;
+    rail.scrollLeft = (direction * (rail.scrollWidth - rail.clientWidth) * initialIndex) / lastIndex;
   }, [direction, initialIndex, lastIndex]);
 
   useEffect(() => {
     const rail = railRef.current;
     if (!rail || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return;
-      rail.dataset.revealed = 'true';
-      observer.disconnect();
-    }, { threshold: 0.15 });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        rail.dataset.revealed = 'true';
+        observer.disconnect();
+      },
+      { threshold: 0.15 },
+    );
 
     observer.observe(rail);
     return () => observer.disconnect();
@@ -117,19 +119,22 @@ function TemplatesCarousel({ lang, templates, settings }: { lang: Lang; template
     const maxScroll = rail.scrollWidth - rail.clientWidth;
     if (!maxScroll) return;
 
-    const index = Math.round(Math.abs(rail.scrollLeft) / maxScroll * lastIndex);
+    const index = Math.round((Math.abs(rail.scrollLeft) / maxScroll) * lastIndex);
     setActive(Math.min(index, lastIndex));
   }
 
-  function goTo(index: number) {
-    const rail = railRef.current;
-    if (!rail || index < 0 || index > lastIndex || lastIndex === 0) return;
+  const goTo = useCallback(
+    (index: number) => {
+      const rail = railRef.current;
+      if (!rail || index < 0 || index > lastIndex || lastIndex === 0) return;
 
-    rail.scrollTo({
-      left: direction * (rail.scrollWidth - rail.clientWidth) * index / lastIndex,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    });
-  }
+      rail.scrollTo({
+        left: (direction * (rail.scrollWidth - rail.clientWidth) * index) / lastIndex,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    },
+    [lastIndex, direction],
+  );
 
   return (
     <div role="group" aria-label={s.galleryLabel} className="flex flex-col gap-4">
@@ -158,7 +163,7 @@ function TemplatesCarousel({ lang, templates, settings }: { lang: Lang; template
                       !current && !adjacent && 'scale-[0.86] opacity-40 focus-within:opacity-100 hover:opacity-100',
                     )}
                   >
-                    <TemplateCard lang={lang} tpl={tpl} onFocus={() => goTo(index)} onPreview={() => setPreview(tpl)} />
+                    <TemplateCard lang={lang} tpl={tpl} index={index} onFocus={goTo} onPreview={setPreview} />
                   </div>
                 </li>
               );
@@ -200,19 +205,49 @@ function TemplatesCarousel({ lang, templates, settings }: { lang: Lang; template
               onClick={() => goTo(index)}
               className="group grid h-11 w-7 cursor-pointer place-items-center rounded-full"
             >
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-plum/30 group-hover:bg-plum/65 group-aria-[current=true]:w-4 group-aria-[current=true]:bg-plum motion-safe:transition-[width,background-color]" />
+              <span
+                aria-hidden
+                className="h-1.5 w-1.5 rounded-full bg-plum/30 group-hover:bg-plum/65 group-aria-[current=true]:w-4 group-aria-[current=true]:bg-plum motion-safe:transition-[width,background-color]"
+              />
             </button>
           ))}
         </div>
       )}
-      <Sheet open={preview !== null} onClose={() => setPreview(null)} title={preview ? s.previewOf(t(preview.name, lang)) : s.preview} size="lg" className="md:p-0">
-        {preview && <BookTemplate key={preview.slug} lang={lang} tpl={preview} settings={settings} onClose={() => setPreview(null)} closeLabel={s.closePreview} />}
+      <Sheet
+        open={preview !== null}
+        onClose={() => setPreview(null)}
+        title={preview ? s.previewOf(t(preview.name, lang)) : s.preview}
+        size="lg"
+        className="md:p-0"
+      >
+        {preview && (
+          <TemplatePreview
+            key={preview.slug}
+            lang={lang}
+            tpl={preview}
+            settings={settings}
+            onClose={() => setPreview(null)}
+            closeLabel={s.closePreview}
+          />
+        )}
       </Sheet>
     </div>
   );
 }
 
-function TemplateCard({ lang, tpl, onFocus, onPreview }: { lang: Lang; tpl: TemplateSummary; onFocus: () => void; onPreview: () => void }) {
+const TemplateCard = memo(function TemplateCard({
+  lang,
+  tpl,
+  index,
+  onFocus,
+  onPreview,
+}: {
+  lang: Lang;
+  tpl: TemplateSummary;
+  index: number;
+  onFocus: (index: number) => void;
+  onPreview: (tpl: TemplateSummary) => void;
+}) {
   const s = SITE[lang].templates;
   const name = t(tpl.name, lang);
 
@@ -222,28 +257,36 @@ function TemplateCard({ lang, tpl, onFocus, onPreview }: { lang: Lang; tpl: Temp
         type="button"
         aria-haspopup="dialog"
         aria-label={s.previewOf(name)}
-        onClick={onPreview}
+        onClick={() => onPreview(tpl)}
         onFocus={(event) => {
-          if (event.currentTarget.matches(':focus-visible')) onFocus();
+          if (event.currentTarget.matches(':focus-visible')) onFocus(index);
         }}
         className="absolute inset-0 z-1 cursor-pointer rounded-[inherit]"
       />
-        <div className={cn('grid w-full flex-1 place-items-center rounded-t-[inherit] bg-linear-to-br px-3 py-4 sm:px-7 sm:py-8 lg:px-10 lg:py-9', ART_BACKDROPS[tpl.art])}>
-          <div className="w-full max-w-64 overflow-hidden rounded-md shadow-lg ring-1 ring-ink/10 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-soft motion-safe:group-hover:-translate-y-1.5 motion-safe:group-hover:scale-[1.025] motion-safe:group-focus-within:-translate-y-1.5 motion-safe:group-focus-within:scale-[1.025] sm:rounded-lg">
-            <TemplateArt art={tpl.art} />
-          </div>
+      <div
+        className={cn(
+          'grid w-full flex-1 place-items-center rounded-t-[inherit] bg-linear-to-br px-3 py-4 sm:px-7 sm:py-8 lg:px-10 lg:py-9',
+          ART_BACKDROPS[tpl.art],
+        )}
+      >
+        <div className="w-full max-w-64 overflow-hidden rounded-md shadow-lg ring-1 ring-ink/10 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-soft motion-safe:group-hover:-translate-y-1.5 motion-safe:group-hover:scale-[1.025] motion-safe:group-focus-within:-translate-y-1.5 motion-safe:group-focus-within:scale-[1.025] sm:rounded-lg">
+          <TemplateArt art={tpl.art} />
         </div>
+      </div>
 
-        <div className="flex w-full items-center justify-between gap-1.5 px-2.5 py-3 sm:gap-3 sm:px-4 md:px-5 md:py-4">
-          <div className="min-w-0">
-            <h3 className="font-display text-sm font-semibold text-ink md:text-lg">{name}</h3>
-            <p className="mt-0.5 text-xs text-ink-3">{t(tpl.tagline, lang)}</p>
-          </div>
-          <span aria-hidden className="inline-flex size-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-tint text-plum transition-colors group-hover:bg-plum group-hover:text-white group-focus-within:bg-plum group-focus-within:text-white lg:h-9 lg:w-auto lg:px-3 lg:text-xs lg:font-semibold">
-            <EyeIcon className="size-4" />
-            <span className="hidden lg:inline">{s.preview}</span>
-          </span>
+      <div className="flex w-full items-center justify-between gap-1.5 px-2.5 py-3 sm:gap-3 sm:px-4 md:px-5 md:py-4">
+        <div className="min-w-0">
+          <h3 className="font-display text-sm font-semibold text-ink md:text-lg">{name}</h3>
+          <p className="mt-0.5 text-xs text-ink-3">{t(tpl.tagline, lang)}</p>
         </div>
+        <span
+          aria-hidden
+          className="inline-flex size-8 shrink-0 items-center justify-center gap-1.5 rounded-full bg-tint text-plum transition-colors group-hover:bg-plum group-hover:text-white group-focus-within:bg-plum group-focus-within:text-white lg:h-9 lg:w-auto lg:px-3 lg:text-xs lg:font-semibold"
+        >
+          <EyeIcon className="size-4" />
+          <span className="hidden lg:inline">{s.preview}</span>
+        </span>
+      </div>
     </article>
   );
-}
+});

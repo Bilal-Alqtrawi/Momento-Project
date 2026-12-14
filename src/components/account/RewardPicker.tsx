@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { ACCOUNT } from '@/lib/i18n';
@@ -26,6 +27,7 @@ export function RewardPicker({
   /** مبلغ المكافأة المالية جاهز للعرض، مثلاً "60 ₪" */
   cashLabel: string;
 }) {
+  const notify=useToast();
   const [kind, setKind] = useState<RewardKind>('freeInvitation');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -56,6 +58,8 @@ export function RewardPicker({
     try {
       await requestReward(kind);
       setDone(true);
+    } catch {
+      notify('تعذّر استبدال النقاط. تحققوا من الرصيد وحاولوا مجددًا.',true);
     } finally {
       setBusy(false);
     }

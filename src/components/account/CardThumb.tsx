@@ -1,3 +1,4 @@
+import { MEMORY_ENABLED } from '@/lib/features';
 import { UI, t } from '@/lib/i18n';
 import type { InvitationCard, Lang } from '@/lib/types';
 
@@ -37,7 +38,7 @@ export function CardThumb({
         <svg viewBox="0 0 24 24" className="size-3.5" style={{ fill: shade.accent }}>
           <path d="M12 1c1 6 4 9 10 11-6 1.2-9 4.3-10 11-1.2-6.4-4.3-9.6-10-11 6-1.2 9-5 10-11z" />
         </svg>
-        <span className="text-xs font-semibold opacity-80">{UI[lang].occasion[card.occasion]}</span>
+        <span className="text-xs font-semibold opacity-80">{(MEMORY_ENABLED && (card.status === 'memory' || card.status === 'expired') ? UI[lang].memoryTitle : UI[lang].occasion)[card.occasion]}</span>
         <span className="max-w-full text-balance font-display text-2xl font-semibold leading-relaxed [overflow-wrap:anywhere]">
           {t(card.bride, lang)}
           {t(card.bride, lang) && t(card.groom, lang) && <span className="mx-2 font-serif text-xl italic" style={{ color: shade.accent }}>&amp;</span>}

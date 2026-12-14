@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { SimplePage } from '@/components/common/SimplePage';
 import { Editor } from '@/components/create/Editor';
@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: 'المحرر', robots: { index: fals
 export default async function EditorPage({ params }: { params: Promise<{ draftId: string }> }) {
   const [data, me] = await Promise.all([getEditable((await params).draftId), getSession()]);
   if (!data) notFound();
+  if (data.invitation.design && data.editable) redirect(`/org/editor/${data.invitation.id}`);
   if (!data.editable) {
     return (
       <SimplePage title="التعديل مقفل" href="/account" action="بطاقاتي">

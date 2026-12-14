@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { ButtonLink } from '@/components/ui';
 import { ACCOUNT } from '@/lib/i18n';
 import type { Settings } from '@/lib/mock';
@@ -9,9 +8,9 @@ import { InvitationBoard } from './InvitationBoard';
 import { StatsRow } from './StatsRow';
 import { ACCOUNT_GALLERY_HREF } from '@/components/landing/nav';
 
-/** بيحمل قائمة الكروت، عشان حذف المسودة يحدّث الأرقام والتبويبات سوا */
+/** الأرقام والتبويبات بتستخدم نفس القائمة المحدّثة من الخادم */
 export function CardsDashboard({
-  initialCards,
+  initialCards: cards,
   points,
   settings,
   now,
@@ -22,7 +21,6 @@ export function CardsDashboard({
   now: number;
 }) {
   const s = ACCOUNT.ar;
-  const [cards, setCards] = useState(initialCards);
 
   if (cards.length === 0) {
     return (
@@ -39,7 +37,7 @@ export function CardsDashboard({
   return (
     <>
       <StatsRow cards={cards} points={points} pointsForReward={settings.pointsForReward} />
-      <InvitationBoard cards={cards} settings={settings} now={now} onDeleted={(id) => setCards((list) => list.filter((c) => c.id !== id))} />
+      <InvitationBoard cards={cards} settings={settings} now={now} />
     </>
   );
 }

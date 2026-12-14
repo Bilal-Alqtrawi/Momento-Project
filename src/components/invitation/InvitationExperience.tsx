@@ -7,6 +7,8 @@ import { t, UI } from '@/lib/i18n';
 import type { Invitation, Lang } from '@/lib/types';
 import { cn } from '@/lib/cn';
 import { CalendarSheet } from './CalendarSheet';
+import { DesignedInvite } from '@/components/studio/Artboard';
+import { MemoryBody } from './MemoryBody';
 import { Cover } from './Cover';
 import { InvitationBody } from './InvitationBody';
 
@@ -21,9 +23,9 @@ const OPEN_MS = 950;
  */
 export function InvitationExperience({ inv, guestLine, preview = false }: { inv: Invitation; guestLine: string | null; preview?: boolean }) {
   const counted = useRef(false);
-  const [phase, setPhase] = useState<Phase>(inv.status === 'memory' ? 'open' : 'cover');
+  const [phase, setPhase] = useState<Phase>(inv.memory ? 'open' : 'cover');
   const [lang, setLang] = useState<Lang>('ar');
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(Boolean(inv.memory));
   const [calOpen, setCalOpen] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -78,11 +80,13 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
 
   return (
     <div dir={dir} lang={lang} className="relative">
-      {phase !== 'cover' && (
-        <InvitationBody inv={inv} lang={lang} animate={phase !== 'open' || inv.status !== 'memory'} onAddToCalendar={() => setCalOpen(true)} />
+      {inv.status === 'memory' && inv.memory ? (
+        <MemoryBody inv={inv} memory={inv.memory} lang={lang} guestLine={guestLine} />
+      ) : inv.design ? <DesignedInvite inv={inv} lang={lang} guest={guestLine} open={skip} /> : phase !== 'cover' && (
+        <InvitationBody inv={inv} lang={lang} animate onAddToCalendar={() => setCalOpen(true)} />
       )}
 
-      {phase !== 'open' && (
+      {!inv.design && phase !== 'open' && (
         <Cover inv={inv} lang={lang} guestLine={guestLine} opening={phase === 'opening'} onOpen={open} onSkip={skip} />
       )}
 
@@ -116,7 +120,7 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
       )}
       {inv.music && <audio ref={audio} src={inv.music.src} loop preload="none" />}
 
-      <CalendarSheet
+      {!inv.memory && !inv.design && <CalendarSheet
         open={calOpen}
         onClose={() => setCalOpen(false)}
         ui={ui}
@@ -124,7 +128,7 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
         summary={`${formatEventDate(inv.eventAt, inv.timeZone, lang)} · ${formatEventTime(inv.eventAt, inv.timeZone, lang)} · ${t(inv.venue, lang)}`}
         uid={inv.id}
         dir={dir}
-      />
+      />}
     </div>
   );
 }

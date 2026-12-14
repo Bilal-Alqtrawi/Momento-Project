@@ -49,6 +49,8 @@ export interface Music {
 }
 
 export interface Invitation {
+  revision?: number;
+  design?: import('./studio').Design;
   id: string;
   slug: string;
   status: InvitationStatus;
@@ -81,7 +83,7 @@ export interface Invitation {
   memoryUntil: string;
   /** كود إحالة صاحب الدعوة — بينضاف لرابط Momento بأسفل الدعوة */
   ownerReferral: string;
-  memory?: { photos: string[]; thanks: L10n };
+  memory?: { coverIndex: number; days: number; photos: string[]; thanks: L10n };
 }
 
 export interface Guest {

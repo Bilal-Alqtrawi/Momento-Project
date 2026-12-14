@@ -1,3 +1,4 @@
+import { MEMORY_ENABLED } from '@/lib/features';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -10,12 +11,13 @@ import { formatNumber, formatShortDate } from '@/lib/format';
 import { ACCOUNT } from '@/lib/i18n';
 import { getMemoryPhotos, getMyInvitations, getSettings } from '@/lib/mock';
 
-export const metadata: Metadata = { title: ACCOUNT.ar.memory.title, robots: { index: false } };
+export const metadata: Metadata = { title: MEMORY_ENABLED ? ACCOUNT.ar.memory.title : 'Momento', robots: { index: false } };
 
 /** بيانات خاصة بالمستخدم ومعتمدة على الوقت */
 export const dynamic = 'force-dynamic';
 
 export default async function MemoryPhotosPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!MEMORY_ENABLED) notFound();
   const { id } = await params;
   // TODO(backend): GET /api/invitations/:id، والخادم بيتحقق إنها إلك وإنها locked أو memory
   const [cards, settings] = await Promise.all([getMyInvitations(), getSettings()]);

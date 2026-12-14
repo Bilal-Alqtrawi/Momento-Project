@@ -2,17 +2,24 @@
  * قراءة البيانات (على الخادم بس). فريق الباك إند بيستبدل الدوال تحت باستدعاءات الـ API.
  * التعديلات بـ lib/actions، والبيانات نفسها بـ lib/server.
  */
+import { MEMORY_ENABLED } from '@/lib/features';
 import 'server-only';
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { TEMPLATES } from './catalog';
 import { slugify } from './slug';
-import { db } from './server/db';
-import { canEdit, findOwned, toCard, toInvitation } from './server/invitations';
+import { db as readDb } from './server/db';
+import { canEdit, findOwned as readOwned, toCard, toInvitation } from './server/invitations';
 import type { InvitationRecord, UserRecord } from './server/model';
-import { currentUser, ownerIds, requireUser } from './server/session';
+import { currentUser as readUser, ownerIds, requireUser as readRequiredUser } from './server/session';
 import { SETTINGS, type Settings } from './server/settings';
 import type { Guest, Invitation, InvitationCard, Me, Review, TemplateSummary } from './types';
 
+// Memoize only server-render reads within the current React request.
+const db = cache(readDb);
+const findOwned = cache(readOwned);
+const currentUser = cache(readUser);
+const requireUser = cache(readRequiredUser);
 export type { Settings };
 export type { LedgerRecord as PointsLedgerEntry } from './server/model';
 export type RewardKind = 'freeInvitation' | 'cash';
@@ -35,10 +42,10 @@ export async function getFeaturedTemplates(): Promise<TemplateSummary[]> {
 }
 
 /** TODO(backend): GET /api/invitations/:slug */
-export async function getInvitation(slug: string): Promise<Invitation | null> {
+export const getInvitation = cache(async (slug: string): Promise<Invitation | null> => {
   const found = (await db()).invitations.find((i) => i.publishedAt && i.slug === slug);
   return found ? toInvitation(found) : null;
-}
+});
 
 /** TODO(backend): GET /api/invitations/:slug/guests/:guestSlug */
 export async function getGuest(invitation: Invitation, guestSlug: string): Promise<Guest | null> {
@@ -94,6 +101,7 @@ export async function getInvitationGuests(id: string): Promise<Guest[]> {
 }
 
 export async function getMemoryPhotos(id: string): Promise<MemoryAlbum> {
+  if (!MEMORY_ENABLED) return { photos: [], coverId: null, thanks: '' };
   const album = (await findOwned(id))?.album;
   return album ? { ...album, photos: [...album.photos] } : { photos: [], coverId: null, thanks: '' };
 }
@@ -130,7 +138,7 @@ export const DEMO_LINKS = [
   { href: '/i/sara-mohammad/ahmad', label: 'دعوة باسم ضيف' },
   { href: '/i/laila-yousef/nour', label: 'درجة "ليل وذهب" (عربي بس)' },
   { href: '/i/rana-karim', label: 'رابط متوقف (خلص النشر التجريبي)' },
-  { href: '/i/heba-omar', label: 'ذكرى منتهية' },
+  { href: '/i/heba-omar', label: MEMORY_ENABLED ? 'ذكرى منتهية' : 'دعوة منتهية' },
   { href: '/i/not-a-real-link', label: 'رابط غلط' },
   { href: '/ui-kit', label: 'المكونات (UI kit)' },
   { href: '/dev/cards', label: 'كروت الدعوة بكل الحالات' },
@@ -164,7 +172,7 @@ export async function getOrder(id: string) {
   const user = await requireUser('/checkout/' + id);
   const data = await db();
   const order = data.orders.find((o) => o.id === id && o.userId === user.id);
-  if (!order) return null;
+  if (!order || (!MEMORY_ENABLED && order.type === 'memoryExtension')) return null;
   const inv = data.invitations.find((i) => i.id === order.invitationId);
   return { order, card: inv ? toCard(inv) : null, templateId: inv?.templateId, userName: user.name, freeInvites: user.freeInvites };
 }

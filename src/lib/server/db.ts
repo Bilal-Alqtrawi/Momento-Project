@@ -10,7 +10,7 @@ import { localVersion, readText, usesRedis, writeText } from './store';
 
 const KEY = 'mock-db.json';
 
-const cache = globalThis as unknown as { __momentoDb?: { data: Db; version: number } };
+const cache = globalThis as unknown as { __momentoWrites?: Promise<void>; __momentoDb?: { data: Db; version: number } };
 
 export async function db(): Promise<Db> {
   if (usesRedis) {
@@ -27,12 +27,20 @@ export async function db(): Promise<Db> {
   return data;
 }
 
-/**
- * تعديل وحفظ بخطوة وحدة.
- * TODO(backend): طلبين بنفس اللحظة ممكن واحد يغطي على التاني، والقاعدة الحقيقية بتحلها.
- */
-export async function mutate<T>(change: (data: Db) => T): Promise<T> {
-  const data = await db();
+// Serialize writes within this process. Multiple instances still need a database transaction.
+export function mutate<T>(change: (data: Db) => T): Promise<T> {
+  const operation = (cache.__momentoWrites ?? Promise.resolve()).then(() => commit(change));
+  cache.__momentoWrites = operation.then(
+    () => undefined,
+    () => undefined,
+  );
+  return operation;
+}
+
+async function commit<T>(change: (data: Db) => T): Promise<T> {
+  const source = await db();
+  // Don't expose a partially applied change to readers when a callback throws.
+  const data = usesRedis ? source : structuredClone(source);
   const result = change(data);
   if (usesRedis) {
     await writeText(KEY, JSON.stringify(data));
@@ -40,9 +48,10 @@ export async function mutate<T>(change: (data: Db) => T): Promise<T> {
   }
   try {
     await writeText(KEY, JSON.stringify(data));
-    cache.__momentoDb = { data, version: localVersion(KEY) };
-  } catch {
-    // استضافة بدون كتابة على القرص وبدون Redis: البيانات بتضل بذاكرة هالنسخة بس
+  } catch (error) {
+    // Keep the demo's in-memory fallback only for a read-only deployment.
+    if ((error as NodeJS.ErrnoException).code !== 'EROFS') throw error;
   }
+  cache.__momentoDb = { data, version: localVersion(KEY) };
   return result;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { MEMORY_ENABLED } from '@/lib/features';
 import { useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { Badge, Button, ButtonLink, CopyButton, ProgressBar, Sheet } from '@/components/ui';
@@ -69,11 +70,29 @@ export function InvitationCard({
     }
   }
 
+  async function shareMemory() {
+    const url = window.location.origin + '/i/' + card.slug;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        notify(ACCOUNT[lang].copied);
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      notify(lang === 'ar' ? 'تعذّرت المشاركة. جرّبوا نسخ الرابط من القائمة.' : 'Could not share. Try copying the link from the menu.', true);
+    }
+  }
+
   function renderAction(a: CardAction, { short = false, className }: { short?: boolean; className: string }) {
     const label = (short && a.short) || a.label;
     // اسم الدعوة بينضاف للقارئ الصوتي لأنه النصوص بتتكرر بين الكروت
     const ariaLabel = `${label}: ${title}`;
 
+    if (a.action === 'share') {
+      return <Button variant={a.variant} size="sm" className={className} aria-label={ariaLabel} onClick={shareMemory}>{label}</Button>;
+    }
     if (a.action === 'copy') {
       return (
         <CopyButton text={() => window.location.origin + '/i/' + card.slug} copiedLabel={ACCOUNT[lang].copied} variant={a.variant} size="sm" className={className} title={ariaLabel}>
@@ -112,13 +131,21 @@ export function InvitationCard({
                 </span>
               )}
             </div>
+            {MEMORY_ENABLED && card.status === 'memory' && (
+              <div className="flex items-center justify-between gap-2 text-sm font-bold text-plum">
+                <a href={`/i/${card.slug}`} target="_blank" rel="noopener" className="py-1 hover:underline">
+                  {lang === 'ar' ? 'معاينة الذكرى' : 'Preview memory'} ↗
+                </a>
+                {view === 'expiring' && <button type="button" className="py-1 hover:underline" onClick={shareMemory}>{lang === 'ar' ? 'مشاركة' : 'Share'}</button>}
+              </div>
+            )}
             {isTrial && (
               <ProgressBar className="h-1!" value={card.viewsTotal} max={card.trialLimit} label={s.viewsBar} tone={view === 'stopped' ? 'error' : 'orange'} />
             )}
           </div>
           <div className="mx-1.5 mt-auto flex flex-wrap gap-2 border-t border-line pt-3 pb-1.5 @2xl:m-0 @2xl:flex-col @2xl:border-0 @2xl:p-0">
             {renderAction(primary, { className: 'min-h-10 grow-2 rounded-xl! px-3! text-center not-hover:shadow-none!' })}
-            {renderAction(secondary, { className: 'min-h-10 grow rounded-xl! px-3! text-center' })}
+            {(MEMORY_ENABLED || view !== 'expired') && renderAction(secondary, { className: 'min-h-10 grow rounded-xl! px-3! text-center' })}
           </div>
         </article>
       ) : (

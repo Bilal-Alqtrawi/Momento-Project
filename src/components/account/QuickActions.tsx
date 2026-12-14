@@ -1,5 +1,6 @@
 'use client';
 
+import { MEMORY_ENABLED } from '@/lib/features';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState } from 'react';
 import { CopyButton } from '@/components/ui';
@@ -57,7 +58,7 @@ export function QuickActions({ card, title, onDelete }: { card: InvitationCard; 
         <div id={id} className="absolute end-0 top-full mt-1 grid w-48 rounded-2xl border border-line bg-white p-1.5 shadow-card motion-safe:animate-fade-up" onClick={close}>
           <Link className={item} href={memory ? publicLink : `/preview/${card.id}?full=1`} target="_blank" rel="noopener">
             <NavIcon d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0" size={17} />
-            {memory ? 'عرض الذكرى' : 'معاينة الدعوة'}
+            {MEMORY_ENABLED && memory ? 'عرض الذكرى' : 'معاينة الدعوة'}
           </Link>
           {(active || memory) && (
             <CopyButton
@@ -75,7 +76,7 @@ export function QuickActions({ card, title, onDelete }: { card: InvitationCard; 
               إدارة الضيوف
             </Link>
           )}
-          {card.status === 'expired' && (
+          {MEMORY_ENABLED && card.status === 'expired' && (
             <Link className={item} href={`/checkout/new?invitation=${card.id}&type=memoryExtension`}>
               <NavIcon d="M3 6h18v13H3zM3 10h18M7 15h3" size={17} />
               تمديد الذكرى

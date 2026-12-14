@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useMemo, useState, useTransition } from 'react';
 import { TemplateArt } from '@/components/landing/TemplateArt';
 import { Badge, Button, ButtonLink, Logo, ProgressBar, Segmented, Sheet } from '@/components/ui';
-import { saveDraft, uploadDraftFile } from '@/lib/actions/invitations';
+import { useAutoSave, identityDraft, saveLabels } from './useAutoSave';
+import { uploadDraftFile } from '@/lib/actions/invitations';
 import { findTemplate, READY_TEXTS, TEMPLATES, templateShades } from '@/lib/catalog';
 import { cn } from '@/lib/cn';
 import { publishIssues, splitZoned, withPlaceholders, zonedIso, type DraftInput, type EditorStep } from '@/lib/draft';
@@ -43,43 +44,14 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
   const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
   const [asGuest, setAsGuest] = useState(true);
   const [mobilePane, setMobilePane] = useState<'form' | 'preview'>('form');
-  const [saved, setSaved] = useState<'saved' | 'saving' | 'error'>('saved');
+  const { saved, flush } = useAutoSave(invitation.id, invitation.revision ?? 0, draft, identityDraft);
   const [switching, setSwitching] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [customOpening, setCustomOpening] = useState(() => Boolean(invitation.opening) && !READY_TEXTS.opening.some((o) => o.ar === invitation.opening?.ar));
-  const dirty = useRef(false);
-  const draftRef = useRef(draft);
-  const queue = useRef(Promise.resolve(true));
-
   const set = <K extends keyof DraftInput>(key: K, value: DraftInput[K]) => {
-    dirty.current = true;
     setDraft((d) => ({ ...d, [key]: value }));
   };
-
-  /** الحفظ بالترتيب، عشان طلب قديم ما يكتب فوق الأجدد */
-  function flush() {
-    if (!dirty.current) return queue.current;
-    dirty.current = false;
-    setSaved('saving');
-    const snapshot = draftRef.current;
-    queue.current = queue.current
-      .then(() => saveDraft(invitation.id, snapshot))
-      .then((r) => Boolean(r.ok))
-      .catch(() => false)
-      .then((ok) => {
-        setSaved(ok ? 'saved' : 'error');
-        return ok;
-      });
-    return queue.current;
-  }
-
-  useEffect(() => {
-    draftRef.current = draft;
-    if (!dirty.current) return;
-    const timer = setTimeout(flush, 700);
-    return () => clearTimeout(timer);
-  }, [draft]);
 
   const shades = templateShades(draft.templateId);
   const shade = shades.find((s) => s.id === draft.shadeId) ?? shades[0];
@@ -107,7 +79,6 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
 
   function switchTemplate(slug: string) {
     const next = findTemplate(slug);
-    dirty.current = true;
     setDraft((d) => ({
       ...d,
       templateId: slug,
@@ -135,7 +106,6 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
 
   function navigateAfterSave(href: string) {
     startNavigation(async () => {
-      if (saved === 'error') dirty.current = true;
       if (await flush()) router.push(href);
     });
   }
@@ -318,7 +288,7 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
             <Badge tone={published ? 'success' : 'warning'}>{published ? 'منشورة' : 'مسودة'}</Badge>
           </span>
           <span role="status" className="text-xs text-ink-3">
-            {saved === 'saving' ? 'جارٍ الحفظ…' : saved === 'error' ? 'تعذّر الحفظ، حاولوا مجدداً' : published ? 'تظهر التعديلات للضيوف فوراً' : dashboardHref ? 'محفوظة في حسابكم' : 'محفوظة على هذا الجهاز'}
+            {saved !== 'saved' ? saveLabels[saved] : published ? 'تظهر التعديلات للضيوف فوراً' : dashboardHref ? 'محفوظة في حسابكم' : 'محفوظة على هذا الجهاز'}
           </span>
         </div>
         <div className="flex w-48 flex-col gap-1 max-lg:hidden">

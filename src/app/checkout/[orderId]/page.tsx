@@ -51,7 +51,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ order
             </div>
           )}
           <div className="flex justify-between text-sm">
-            <span>{orderTitle(order, settings)}</span>
+            <span>{orderTitle(order)}</span>
             <b>{amount}</b>
           </div>
           <div className="flex items-baseline justify-between border-t border-dashed border-line-strong pt-3">

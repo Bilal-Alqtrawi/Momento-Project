@@ -41,11 +41,11 @@ export interface Settings {
 export const SETTINGS: Settings = {
   invitationPrice: 60,
   currency: '₪',
-  includedNames: 100,
+  includedNames: 50,
   trialViews: 10,
   customDesignFrom: 150,
-  extraNamesPrice: 20,
-  extraNamesBlock: 100,
+  extraNamesPrice: 10,
+  extraNamesBlock: 10,
   memoryMonths: 12,
   orgPacks: [
     { count: 20, price: 800 },

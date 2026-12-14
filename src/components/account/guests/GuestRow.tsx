@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { memo, useState, type ReactNode } from 'react';
 import { Button, CopyButton, Sheet } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { ACCOUNT } from '@/lib/i18n';
@@ -17,7 +17,7 @@ export function fullName(guest: Guest): string {
 /** الرابط الكامل بينعرف بالمتصفح بس */
 const fullLink = (path: string) => (typeof window === 'undefined' ? path : `${window.location.origin}${path}`);
 
-export function GuestRow({
+export const GuestRow = memo(function GuestRow({
   guest,
   path,
   displayLink,
@@ -29,8 +29,8 @@ export function GuestRow({
   path: string;
   displayLink: string;
   selected: boolean;
-  onSelect: () => void;
-  onRemove: () => void;
+  onSelect: (slug: string) => void;
+  onRemove: (guest: Guest) => void;
 }) {
   const [more, setMore] = useState(false);
   const name = fullName(guest);
@@ -51,10 +51,18 @@ export function GuestRow({
 
   return (
     <li className={cn('flex items-center gap-2.5 border-b border-line py-3 lg:gap-3 lg:rounded-xl lg:px-2', selected && 'lg:bg-tint-2')}>
-      <button type="button" onClick={onSelect} aria-pressed={selected} className="flex min-w-0 flex-1 items-center gap-2.5 text-start lg:gap-3">
+      <button
+        type="button"
+        onClick={() => onSelect(guest.slug)}
+        aria-pressed={selected}
+        className="flex min-w-0 flex-1 items-center gap-2.5 text-start lg:gap-3"
+      >
         <span
           aria-hidden
-          className={cn('flex size-10 shrink-0 items-center justify-center rounded-full bg-surface font-bold text-plum', selected && 'lg:bg-plum lg:text-white')}
+          className={cn(
+            'flex size-10 shrink-0 items-center justify-center rounded-full bg-surface font-bold text-plum',
+            selected && 'lg:bg-plum lg:text-white',
+          )}
         >
           {guest.name.charAt(0)}
         </span>
@@ -87,10 +95,24 @@ export function GuestRow({
           <span className="sr-only">{ACCOUNT.ar.copied}</span>
         </>,
       )}
-      <Button variant="neutral" size="sm" className={cn(iconButton, 'max-lg:hidden')} aria-label={s.remove(name)} aria-haspopup="dialog" onClick={onRemove}>
+      <Button
+        variant="neutral"
+        size="sm"
+        className={cn(iconButton, 'max-lg:hidden')}
+        aria-label={s.remove(name)}
+        aria-haspopup="dialog"
+        onClick={() => onRemove(guest)}
+      >
         <Icon d={ICONS.trash} className="text-error" />
       </Button>
-      <Button variant="neutral" size="sm" className={cn(iconButton, 'lg:hidden')} aria-label={s.more(name)} aria-haspopup="dialog" onClick={() => setMore(true)}>
+      <Button
+        variant="neutral"
+        size="sm"
+        className={cn(iconButton, 'lg:hidden')}
+        aria-label={s.more(name)}
+        aria-haspopup="dialog"
+        onClick={() => setMore(true)}
+      >
         <span aria-hidden>⋯</span>
       </Button>
 
@@ -104,7 +126,7 @@ export function GuestRow({
           variant="danger"
           onClick={() => {
             setMore(false);
-            onRemove();
+            onRemove(guest);
           }}
         >
           {s.removeShort}
@@ -112,4 +134,4 @@ export function GuestRow({
       </Sheet>
     </li>
   );
-}
+});

@@ -1,4 +1,5 @@
 /** حساب حالة الدعوة وتحويل السجل لأشكال العرض. TODO(backend): الخادم بيرجّعها جاهزة */
+import { MEMORY_ENABLED } from '@/lib/features';
 import 'server-only';
 import type { Invitation, InvitationCard, InvitationStatus } from '../types';
 import { db } from './db';
@@ -29,7 +30,14 @@ export function toInvitation(inv: InvitationRecord): Invitation {
     status,
     viewsTotal: views,
     trialLimit: SETTINGS.trialViews,
-    ...(status === 'memory' && { memory: { photos: album.photos.map((p) => p.src), thanks: { ar: album.thanks } } }),
+    ...(MEMORY_ENABLED && status === 'memory' ? {
+      memory: {
+        photos: album.photos.map((p) => p.src),
+        coverIndex: Math.max(0, album.photos.findIndex((p) => p.id === album.coverId)),
+        days: (Date.parse(dayIn(new Date(), inv.timeZone)) - Date.parse(dayIn(new Date(inv.eventAt), inv.timeZone))) / 86_400_000,
+        thanks: { ar: album.thanks },
+      },
+    } : {}),
   };
 }
 

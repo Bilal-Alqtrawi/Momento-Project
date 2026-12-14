@@ -14,5 +14,5 @@ export default async function GuestsPage({ params }: { params: Promise<{ id: str
   const [data, guests, settings] = await Promise.all([getInvitationForCard(id), getInvitationGuests(id), getSettings()]);
   if (!data) notFound();
 
-  return <GuestsManager card={data.card} invitation={data.invitation} initialGuests={guests} settings={settings} />;
+  return <GuestsManager key={id} card={data.card} invitation={data.invitation} initialGuests={guests} settings={settings} />;
 }

@@ -25,11 +25,6 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
   const uid = useId();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [occasion, setOccasion] = useState<Occasion>('wedding');
-  const [date, setDate] = useState('');
-  const [idea, setIdea] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
@@ -57,7 +52,7 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
     setFiles(picked);
   };
 
-  const validate = (): Errors => {
+  const validate = ({name,phone,date,idea}: Omit<CustomRequestInput,'files'>): Errors => {
     const e: Errors = {};
     if (!name.trim()) e.name = f.errors.required;
     const number = normalizePhone(phone);
@@ -72,7 +67,12 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
 
   const onSubmit = async (ev: FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
-    const e = validate();
+    if (status === 'sending') return;
+    const form = new FormData(ev.currentTarget);
+    const text = (key: string) => String(form.get(key) ?? '').trim();
+    const occasion = OCCASIONS.find((item) => item === text('occasion')) ?? 'wedding';
+    const input = { name: text('name'), phone: normalizePhone(text('phone')), occasion, date: text('date'), idea: text('idea') };
+    const e = validate(input);
     setErrors(e);
     const first = Object.keys(e)[0];
     if (first) {
@@ -81,7 +81,7 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
     }
     setStatus('sending');
     try {
-      await submitCustomRequest({ name: name.trim(), phone: normalizePhone(phone).trim(), occasion, date, idea: idea.trim(), files });
+      await submitCustomRequest({ ...input, files });
       setStatus('sent');
     } catch {
       setStatus('idle');
@@ -90,11 +90,6 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
   };
 
   const reset = () => {
-    setName('');
-    setPhone('');
-    setOccasion('wedding');
-    setDate('');
-    setIdea('');
     setFiles([]);
     setErrors({});
     setStatus('idle');
@@ -135,8 +130,7 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
           type="text"
           autoComplete="name"
           placeholder={f.namePh}
-          value={name}
-          onChange={(e) => (setName(e.target.value), clear('name'))}
+          onChange={() => clear('name')}
           aria-invalid={!!errors.name || undefined}
           aria-describedby={errors.name ? id('name-err') : undefined}
           className={field('name')}
@@ -152,8 +146,7 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
           inputMode="tel"
           autoComplete="tel"
           placeholder="+970 5X XXX XXXX"
-          value={phone}
-          onChange={(e) => (setPhone(e.target.value), clear('phone'))}
+          onChange={() => clear('phone')}
           aria-invalid={!!errors.phone || undefined}
           aria-describedby={errors.phone ? id('phone-err') : undefined}
           className={cn(field('phone'), 'text-start rtl:text-right')}
@@ -161,7 +154,7 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
       </Row>
 
       <Row label={f.occasion} htmlFor={id('occasion')}>
-        <select id={id('occasion')} name="occasion" value={occasion} onChange={(e) => setOccasion(e.target.value as Occasion)} className={cn(inputBase, 'h-12 border-line-strong')}>
+        <select id={id('occasion')} name="occasion" defaultValue="wedding" className={cn(inputBase, 'h-12 border-line-strong')}>
           {OCCASIONS.map((o) => (
             <option key={o} value={o}>
               {f.occasions[o]}
@@ -176,8 +169,7 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
           name="date"
           type="date"
           min={today}
-          value={date}
-          onChange={(e) => (setDate(e.target.value), clear('date'))}
+          onChange={() => clear('date')}
           aria-invalid={!!errors.date || undefined}
           aria-describedby={errors.date ? id('date-err') : undefined}
           className={field('date')}
@@ -191,8 +183,7 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
           rows={4}
           maxLength={1500}
           placeholder={f.ideaPh}
-          value={idea}
-          onChange={(e) => (setIdea(e.target.value), clear('idea'))}
+          onChange={() => clear('idea')}
           aria-invalid={!!errors.idea || undefined}
           aria-describedby={errors.idea ? id('idea-err') : undefined}
           className={cn(inputBase, 'resize-y leading-relaxed', errors.idea ? 'border-[1.5px] border-error' : 'border-line-strong')}

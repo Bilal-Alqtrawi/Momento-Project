@@ -49,7 +49,7 @@
 
 - **User**: name, phone (واتساب), email, authProvider, type (`customer` | `organizer`), referralCode, notificationPrefs.
 - **Invitation**: ownerId, templateId, shadeId, slug (فريد، بيتثبّت بعد أول نشر), status, lang (`ar` | `both`), coverMode (`opening` | `photo`), openingId أو openingCustom, coverImage + focusX/focusY/zoom/overlay, fields (كل نص `{ar, en}`), eventDate, eventTime, venue, address, mapUrl, showCountdown, showMapButton, guestNote, trackId أو customAudio, musicOn, viewsTotal, memoryUntil.
-- **Guest**: invitationId, title (لقب), name, partySize, guestSlug. الحد 100 اسم بالسعر. الحساب على الأسماء مش الأشخاص.
+- **Guest**: invitationId, title (لقب), name, partySize, guestSlug. الحد 50 اسم بالسعر. الحساب على الأسماء مش الأشخاص.
 - **Template**: name, description, occasions[], style, tags[], status (`draft` | `live` | `hidden`), featured, animatedCover, shades[3], layout, sortOrder.
 - **Track**: title, kind, duration, fileUrl, visible, uses.
 - **Order**: userId, type (`invitation` | `extraNames` | `orgPack` | `memoryExtension` | `pointsInvitation`), amount, method (`card` | `wallet` | `local` | `points`), status (`pending` | `paid` | `failed`). **ما في `refunded`.**
@@ -63,8 +63,8 @@
 | الإعداد | القيمة |
 |---|---|
 | سعر الدعوة | 60 ₪ |
-| أسماء مشمولة | 100 اسم |
-| أسماء إضافية | 20 ₪ لكل 100 |
+| أسماء مشمولة | 50 اسم |
+| أسماء إضافية | 10 ₪ لكل 10 أسماء، ويمكن شراء أكثر من حزمة للدعوة نفسها |
 | حد المشاهدات للنشر التجريبي | 10 مشاهدات (تذكير عند 8) |
 | مدة صفحة الذكرى | 12 شهر، والتمديد 10 ₪ للسنة |
 | باقات المنظّم | 20 = 800 ₪، 50 = 1,750 ₪، 100 = 3,000 ₪ |

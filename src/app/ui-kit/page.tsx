@@ -1,3 +1,4 @@
+import { MEMORY_ENABLED } from '@/lib/features';
 import type { Metadata } from 'next';
 import { Badge, BrandLoader, Button, ButtonLink, CopyButton, Field, Logo, LogoMark, ProgressBar } from '@/components/ui';
 import { CheckboxDemo, SegmentedDemo, SheetDemo, StarRatingDemo, TabsDemo } from './demos';
@@ -60,7 +61,7 @@ export default function UiKitPage() {
           <Badge tone="success" dot>منشورة</Badge>
           <Badge tone="warning" dot>تجريبية</Badge>
           <Badge tone="error" dot>الرابط متوقف</Badge>
-          <Badge tone="info" dot>ذكرى</Badge>
+          {MEMORY_ENABLED && <Badge tone="info" dot>ذكرى</Badge>}
           <Badge tone="neutral">مسودة</Badge>
         </div>
       </section>

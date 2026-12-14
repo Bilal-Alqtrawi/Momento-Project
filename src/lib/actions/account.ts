@@ -1,26 +1,29 @@
 'use server';
 
 /** TODO(backend): PATCH/DELETE /api/me، المكافآت، التقييم، طلب التصميم الخاص */
-import { db, mutate } from '../server/db';
+import { revalidatePath } from 'next/cache';
+import { mutate } from '../server/db';
 import { findOwned } from '../server/invitations';
 import { endSession, requireUser } from '../server/session';
 import { SETTINGS } from '../server/settings';
 import { saveUpload } from '../server/uploads';
 import type { Me } from '../types';
 
-type MePatch = Partial<Pick<Me, 'name' | 'phone' | 'email' | 'notificationPrefs'>>;
+type MePatch = Partial<Pick<Me, 'name' | 'phone' | 'email'>> & { notificationPrefs?: Partial<Me['notificationPrefs']> };
 
 export async function updateMe(patch: MePatch): Promise<{ ok: true }> {
   const user = await requireUser();
   const email = patch.email?.trim().toLowerCase();
-  if (email && (await db()).users.some((u) => u.id !== user.id && u.email.toLowerCase() === email)) throw new Error('email taken');
   await mutate((d) => {
+    if (email && d.users.some((u) => u.id !== user.id && u.email.toLowerCase() === email)) throw new Error('email taken');
     const me = d.users.find((u) => u.id === user.id)!;
     if (patch.name?.trim()) me.name = patch.name.trim();
     if (patch.phone !== undefined) me.phone = patch.phone.trim();
     if (email) me.email = email;
     if (patch.notificationPrefs) me.notificationPrefs = { ...me.notificationPrefs, ...patch.notificationPrefs };
   });
+  revalidatePath('/account', 'layout');
+  revalidatePath('/org', 'layout');
   return { ok: true };
 }
 
@@ -35,12 +38,13 @@ export async function deleteAccount(): Promise<void> {
 
 export async function requestReward(kind: 'freeInvitation' | 'cash'): Promise<{ ok: true }> {
   const user = await requireUser();
-  if (user.points < SETTINGS.pointsForReward) throw new Error('not enough points');
   await mutate((d) => {
     const me = d.users.find((u) => u.id === user.id)!;
+    if (me.points < SETTINGS.pointsForReward) throw new Error('not enough points');
     me.points -= SETTINGS.pointsForReward;
     if (kind === 'freeInvitation') me.freeInvites += 1;
   });
+  revalidatePath('/account', 'layout');
   return { ok: true };
 }
 

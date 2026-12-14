@@ -1,3 +1,4 @@
+import { MEMORY_ENABLED } from '@/lib/features';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Logo } from '@/components/ui';
@@ -84,13 +85,13 @@ export function ExpiredState({ inv }: { inv: Invitation }) {
       <svg aria-hidden width="36" height="36" viewBox="0 0 24 24">
         <path d="M12 1c1 6 4 9 10 11-6 1.2-9 4.3-10 11-1.2-6.4-4.3-9.6-10-11 6-1.2 9-5 10-11z" fill="#F6B04F" />
       </svg>
-      <span className="text-xs text-warning">ذكرى زفاف</span>
+      {MEMORY_ENABLED && <span className="text-xs text-warning">ذكرى زفاف</span>}
       <h1 className="text-2xl font-bold text-plum-dark">
         {t(inv.bride, 'ar')} &amp; {t(inv.groom, 'ar')}
       </h1>
       <span className="text-xs text-ink-3">{formatShortDate(inv.eventAt, inv.timeZone)}</span>
       <span aria-hidden className="my-2 h-px w-10 bg-orange" />
-      <b className="text-[15px]">انتهت صفحة الذكرى</b>
+      <b className="text-[15px]">{MEMORY_ENABLED ? 'انتهت صفحة الذكرى' : 'انتهت صلاحية الدعوة'}</b>
       <p className="max-w-xs text-sm leading-[1.8] text-ink-2">
         كانت متاحة حتى {formatShortDate(inv.memoryUntil, inv.timeZone)}. شكراً لكل من شاركهم فرحتهم.
       </p>

@@ -23,11 +23,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   };
 }
 
-/**
- * صفحة الهبوط (لوح Main و Main-2، والجوال M-Landing و M-Landing-2).
- * جاهز: الهيرو، كيف تعمل، القوالب، الدعوة الخاصة، السعر، التصميم الخاص، النقاط، آراء العملاء، الأسئلة، الدعوة الأخيرة، والفوتر.
- * الإنجليزي بـ ?lang=en. صفحة الأمثلة للمطورين على /dev.
- */
 export default async function LandingPage({ searchParams }: Props) {
   const lang: Lang = (await searchParams).lang === 'en' ? 'en' : 'ar';
   const [settings, templates, reviews, me] = await Promise.all([getSettings(), getFeaturedTemplates(), getApprovedReviews(), getSession()]);

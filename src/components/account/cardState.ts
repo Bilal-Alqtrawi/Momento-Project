@@ -1,4 +1,5 @@
 /** منطق كرت الدعوة: الحالة المعروضة، الشارة، السطر الرمادي، والأزرار. بدون JSX. */
+import { MEMORY_ENABLED } from '@/lib/features';
 import type { ButtonVariant } from '@/components/ui';
 import { formatNumber, formatShortDate, formatWeekday } from '@/lib/format';
 import { ACCOUNT, t } from '@/lib/i18n';
@@ -31,7 +32,7 @@ export function calendarDaysSince(iso: string, timeZone: string, now: number): n
 }
 
 export function cardView(card: InvitationCard, settings: Settings, now: number): CardView {
-  if (card.status === 'memory' && daysLeft(card.memoryUntil, now) <= settings.memoryWarnDays) return 'expiring';
+  if (MEMORY_ENABLED && card.status === 'memory' && daysLeft(card.memoryUntil, now) <= settings.memoryWarnDays) return 'expiring';
   return card.status;
 }
 
@@ -53,11 +54,16 @@ const TONES: Record<CardView, BadgeTone> = {
 };
 
 export function cardBadge(view: CardView, lang: Lang = 'ar'): { label: string; tone: BadgeTone } {
+  if (!MEMORY_ENABLED && (view === 'memory' || view === 'expired')) {
+    const label = view === 'expired' ? (lang === 'ar' ? 'دعوة منتهية' : 'Expired') : (lang === 'ar' ? 'مناسبة سابقة' : 'Past event');
+    return { label, tone: 'neutral' };
+  }
   return { label: ACCOUNT[lang].card.badge[view], tone: TONES[view] };
 }
 
 export function cardMeta(card: InvitationCard, view: CardView, settings: Settings, now: number = Date.now(), lang: Lang = 'ar'): string {
   const s = ACCOUNT[lang].card;
+  if (!MEMORY_ENABLED && (view === 'memory' || view === 'expired')) return formatShortDate(card.eventAt, card.timeZone);
   const until = () => formatShortDate(card.memoryUntil, card.timeZone);
 
   switch (view) {
@@ -85,7 +91,7 @@ export interface CardAction {
   /** النص القصير لكرت الجوال */
   short?: string;
   href?: string;
-  action?: 'copy' | 'preview';
+  action?: 'share' | 'copy' | 'preview';
   variant: ButtonVariant;
 }
 
@@ -100,6 +106,11 @@ export function cardActions(card: InvitationCard, view: CardView, settings: Sett
 
   const edit: CardAction = { label: s.edit, href: editHref, variant: 'neutral' };
   const copy: CardAction = { label: ACCOUNT[lang].copyLink, action: 'copy', variant: 'neutral' };
+
+  if (!MEMORY_ENABLED && (view === 'memory' || view === 'expired')) {
+    const href = view === 'expired' ? `/preview/${card.id}?full=1` : `/i/${card.slug}`;
+    return [{ label: lang === 'ar' ? 'معاينة الدعوة' : 'Preview invitation', action: 'preview', href, variant: 'secondary' }, copy];
+  }
 
   switch (view) {
     case 'live':
@@ -116,7 +127,7 @@ export function cardActions(card: InvitationCard, view: CardView, settings: Sett
     case 'locked':
       return [{ label: s.guestLinks, short: s.guestLinksShort, href: guestsHref, variant: 'dark' }, copy];
     case 'memory':
-      return [{ label: s.photos, href: photosHref, variant: 'secondary' }, copy];
+      return [{ label: s.photos, href: photosHref, variant: 'secondary' }, { label: lang === 'ar' ? 'مشاركة' : 'Share', action: 'share', variant: 'neutral' }];
     case 'expiring':
     case 'expired': {
       const price = `${formatNumber(settings.memoryExtensionPrice)} ${settings.currency}`;

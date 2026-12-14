@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Artboard } from '@/components/studio/Artboard';
 import { Cover } from '@/components/invitation/Cover';
 import { InvitationBody } from '@/components/invitation/InvitationBody';
 import type { Invitation } from '@/lib/types';
@@ -20,6 +21,7 @@ export function PreviewStage({ initial }: { initial: Invitation }) {
   }, []);
 
   const { invitation, view, guestLine } = data;
+  if (invitation.design) return <Artboard inv={invitation} face={view} lang="ar" guest={guestLine} />;
   if (view === 'inside') return <InvitationBody inv={invitation} lang="ar" animate={false} onAddToCalendar={() => {}} />;
   return (
     <div className="relative h-dvh bg-plum-night">

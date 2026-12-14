@@ -10,8 +10,8 @@ import type { Invitation } from '@/lib/types';
  * ما بنحط اسم الضيف هون أبداً، حتى بالروابط الخاصة.
  */
 export function invitationMetadata(inv: Invitation): Metadata {
-  const title = `${UI.ar.occasion[inv.occasion]} ${t(inv.bride, 'ar')} & ${t(inv.groom, 'ar')}`;
-  const description = `${formatEventDate(inv.eventAt, inv.timeZone, 'ar')} · ${t(inv.venue, 'ar')} · افتحوا الدعوة`;
+  const title = `${(inv.memory ? UI.ar.memoryTitle : UI.ar.occasion)[inv.occasion]} ${t(inv.bride, 'ar')} & ${t(inv.groom, 'ar')}`;
+  const description = inv.memory ? 'شاركونا ذكريات فرحتنا' : `${formatEventDate(inv.eventAt, inv.timeZone, 'ar')} · ${t(inv.venue, 'ar')} · افتحوا الدعوة`;
   return {
     title: { absolute: title },
     description,
@@ -34,6 +34,5 @@ export function invitationMetadata(inv: Invitation): Metadata {
 export function InvitationView({ inv, guestLine }: { inv: Invitation; guestLine: string | null }) {
   if (inv.status === 'stopped') return <StoppedState />;
   if (inv.status === 'expired') return <ExpiredState inv={inv} />;
-  // TODO: حالة 'memory' إلها شكل خاص (صورة، "مرّ على فرحنا X يوم"، الصور، رسالة الشكر) — لوح Memory على الكانفس
   return <InvitationExperience inv={inv} guestLine={guestLine} />;
 }
