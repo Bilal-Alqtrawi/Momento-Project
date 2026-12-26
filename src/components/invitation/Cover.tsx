@@ -4,9 +4,16 @@ import type { CSSProperties } from 'react';
 import { t, UI } from '@/lib/i18n';
 import type { Invitation, Lang } from '@/lib/types';
 import { cn } from '@/lib/cn';
+import { findTemplate } from '@/lib/catalog';
+import { EmblemCover } from './emblem/EmblemCover';
+import { isLive } from './live/config';
+import { LiveCover } from './live/LiveCover';
+import { SceneCover } from './SceneCover';
+import { sceneOf } from './scenes/Scene';
 import { Seal } from './Seal';
+import { VeilCover } from './veil/VeilCover';
 
-interface CoverProps {
+export interface CoverProps {
   inv: Invitation;
   lang: Lang;
   /** "الأستاذ أحمد وعائلته" أو null للرابط العام */
@@ -22,10 +29,18 @@ interface CoverProps {
  * الغلاف: نصّين (فوق وتحت) بينفتحوا لما الضيف يضغط، والختم بالنص.
  * على الكمبيوتر الغلاف بطاقة 520×700 بنص الشاشة.
  */
-export function Cover({ inv, lang, guestLine, opening, onOpen, onSkip, embedded = false }: CoverProps) {
+export function Cover(props: CoverProps) {
+  const { inv, lang, guestLine, opening, onOpen, onSkip, embedded = false } = props;
   const ui = UI[lang];
   const s = inv.shade;
   const photo = inv.coverMode === 'photo' && inv.cover ? inv.cover : null;
+  // قوالب المشاهد إلها غلافها. إذا العميل اختار صورة، الصورة بتاخد مكان المشهد
+  const { art } = findTemplate(inv.templateId);
+  if (!photo && art === 'emblem') return <EmblemCover {...props} />;
+  if (!photo && art === 'veil') return <VeilCover {...props} />;
+  if (!photo && isLive(art)) return <LiveCover {...props} art={art} />;
+  const scene = photo ? null : sceneOf(inv.templateId);
+  if (scene) return <SceneCover {...props} art={scene} />;
   // فوق الصورة الكتابة دايماً فاتحة
   const main = photo ? '#FFFFFF' : s.main;
   const accent = photo ? '#F6B04F' : s.accent;

@@ -3,7 +3,7 @@ import { DrawerHeader } from './DrawerHeader';
 import styles from './studio.module.css';
 import { useState } from 'react';
 import { field, toggle, slider } from './controls';
-import { labels, fonts, initialDesign, type Design, type Kind } from '@/lib/studio';
+import { labels, fonts, initialDesign, FRAMELESS, type Design, type Kind } from '@/lib/studio';
 import type { Invitation } from '@/lib/types';
 import { TEMPLATES, templateShades } from '@/lib/catalog';
 import { splitZoned, zonedIso } from '@/lib/draft';
@@ -73,7 +73,7 @@ function TemplatesPanel() {
             ...d,
             blank: false,
             head: initialDesign(false, slug).head,
-            frame: slug !== 'pure-white',
+            frame: !FRAMELESS.includes(slug),
             ink: undefined,
             background: undefined,
           };

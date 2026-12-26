@@ -2,6 +2,12 @@
 import { memo, useState, useEffect, type PointerEvent } from 'react';
 import { fonts, labels, type Layer, type Face } from '@/lib/studio';
 import type { Invitation, Lang } from '@/lib/types';
+import { findTemplate } from '@/lib/catalog';
+import { emblemDay } from '@/lib/emblem';
+import { Emblem, EmblemPattern, emblemVars } from '@/components/invitation/emblem/Emblem';
+import { isLive, posterOf } from '@/components/invitation/live/config';
+import { Scene, sceneOf } from '@/components/invitation/scenes/Scene';
+import { petalsOf, Veil, VEIL_UNIT, veilVars } from '@/components/invitation/veil/Veil';
 import { t, UI } from '@/lib/i18n';
 import { formatEventTime, formatShortDate, remainingUntil } from '@/lib/format';
 const unit = (n: number) => n / 3.6 + 'cqw';
@@ -39,6 +45,14 @@ export function Artboard({ inv, face, lang, guest, selected, drag }: Props) {
     s = inv.shade,
     cover = face === 'cover' ? inv.cover : null;
   const rows = d.layers.filter((l) => l.face === face && !l.hidden);
+  // المشهد بيطلع إذا المنظّم ما بدّل الخلفية، وجوّا الدعوة خفيف عشان النصوص
+  const scene = d.blank || d.background || cover ? null : sceneOf(inv.templateId);
+  const emblem =
+    !d.blank && !d.background && !cover && findTemplate(inv.templateId).art === 'emblem'
+      ? { bride: inv.bride.ar, groom: inv.groom.ar, day: emblemDay(inv.eventAt, inv.timeZone) }
+      : null;
+  const { art } = findTemplate(inv.templateId);
+  const plain = !d.blank && !d.background && !cover;
   const ink = d.ink ?? (cover ? '#ffffff' : s.main);
   return (
     <div
@@ -46,6 +60,19 @@ export function Artboard({ inv, face, lang, guest, selected, drag }: Props) {
       className="relative isolate aspect-[360/680] w-full overflow-hidden [container-type:inline-size]"
       style={{ background: d.background ?? s.bg, color: ink }}
     >
+      {emblem && (
+        <span aria-hidden className="pointer-events-none absolute inset-0" style={emblemVars(s)}>
+          <EmblemPattern {...emblem} />
+          <Emblem {...emblem} className={face === 'inside' ? 'mx-auto mt-[45cqw] w-[90cqw] opacity-15' : 'mx-auto mt-[36cqw] w-[96cqw] opacity-35'} />
+        </span>
+      )}
+      {plain && isLive(art) && <img alt="" src={posterOf(s)} draggable={false} className={'pointer-events-none absolute inset-0 size-full object-cover' + (face === 'inside' ? ' opacity-35' : '')} />}
+      {plain && art === 'veil' && (
+        <span aria-hidden className={'veil-satin pointer-events-none absolute inset-0 overflow-hidden ' + VEIL_UNIT} style={veilVars(s)}>
+          {face === 'cover' && <Veil petals={petalsOf(inv.bride.ar, inv.groom.ar)} still />}
+        </span>
+      )}
+      {scene && <Scene art={scene} shade={s} motion={drag ? 'hover' : 'always'} className={face === 'inside' ? 'opacity-20' : undefined} />}
       {cover && (
         <>
           <img

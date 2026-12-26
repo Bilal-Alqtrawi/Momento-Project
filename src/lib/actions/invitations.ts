@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { findTemplate, READY_TEXTS, templateShades } from '../catalog';
-import { publishIssues, SLUG_PATTERN, type DraftInput } from '../draft';
+import { PROGRAM_MAX, publishIssues, SLUG_PATTERN, type DraftInput } from '../draft';
 import { db, mutate } from '../server/db';
 import { canEdit, findOwned } from '../server/invitations';
 import type { InvitationRecord } from '../server/model';
@@ -35,8 +35,9 @@ export async function createDraft(templateSlug: string, form: FormData): Promise
     lang: 'ar',
     coverMode: 'opening',
     opening: advanced ? { ar: 'بسم الله الرحمن الرحيم' } : READY_TEXTS.opening[0],
-    bride: { ar: '' },
-    groom: { ar: '' },
+    // من معاينة نقش العمر: الأسماء اللي كتبها الزبون بتنتقل معه للمحرر
+    bride: { ar: clip(form.get('bride'), 24).trim() },
+    groom: { ar: clip(form.get('groom'), 24).trim() },
     intro: READY_TEXTS.intro[0],
     closing: READY_TEXTS.closing[0],
     eventAt: '',
@@ -65,6 +66,15 @@ type Text = { ar?: string; en?: string } | undefined;
 const clip = (v: unknown, max = 300) => String(v ?? '').slice(0, max);
 const l10n = (v: Text) => ({ ar: clip(v?.ar), en: clip(v?.en) || undefined });
 const optional = (v: Text) => (v?.ar?.trim() ? l10n(v) : undefined);
+/** فقرات البرنامج الكاملة بس (وقت ونص)، مرتّبة زي ما كتبها العميل */
+function cleanProgram(items: DraftInput['program']) {
+  if (!Array.isArray(items)) return undefined;
+  const rows = items
+    .slice(0, PROGRAM_MAX)
+    .filter((item) => /^([01]\d|2[0-3]):[0-5]\d$/.test(item?.time) && item.label?.ar?.trim())
+    .map((item) => ({ time: item.time, label: { ar: clip(item.label.ar, 60), en: clip(item.label.en, 60) || undefined } }));
+  return rows.length ? rows : undefined;
+}
 const bounded = (n: unknown, min: number, max: number) => Math.min(max, Math.max(min, Number(n) || min));
 const isUpload = (src: string) => /^\/api\/uploads\/[\w-]+\.\w+$/.test(src);
 
@@ -117,6 +127,7 @@ export async function saveDraft(id: string, input: DraftInput, revision: number)
       intro: optional(input.intro),
       closing: optional(input.closing),
       note: optional(input.note),
+      program: cleanProgram(input.program),
       eventAt,
       memoryUntil: eventAt ? new Date(addMonths(eventAt, SETTINGS.memoryMonths)).toISOString() : '',
       venue: l10n(input.venue),

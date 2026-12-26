@@ -3,6 +3,9 @@ import { notFound, redirect } from 'next/navigation';
 import { getMe, getEditable } from '@/lib/mock';
 import { createDraft } from '@/lib/actions/invitations';
 import { TEMPLATES, templateShades } from '@/lib/catalog';
+import { TemplateArt } from '@/components/landing/TemplateArt';
+import { isLive } from '@/components/invitation/live/config';
+import { isScene } from '@/components/invitation/scenes/Scene';
 import { Studio } from '@/components/studio/Studio';
 export const metadata = { title: 'المحرر المتقدم', robots: { index: false } };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -26,14 +29,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <form key={t?.slug ?? 'blank'} action={createDraft.bind(null, slug)}>
                   <input type="hidden" name="editor" value="advanced" />
                   <input type="hidden" name="blank" value={t ? '0' : '1'} />
-                  <button className="w-full cursor-pointer rounded-3xl bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-                    <span
+                  <button className="group w-full cursor-pointer rounded-3xl bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                    {t && (isScene(t.art) || isLive(t.art) || t.art === 'veil') ? <TemplateArt art={t.art} className="aspect-auto h-56 overflow-hidden rounded-2xl" /> : <span
                       className="grid h-56 place-content-center rounded-2xl border border-line font-display text-2xl"
                       style={{ background: shade.bg, color: shade.main }}
                     >
                       <span style={{ color: shade.accent }}>{t ? '✦' : '＋'}</span>
                       {t ? 'سارة & محمد' : 'بطاقة فارغة'}
-                    </span>
+                    </span>}
                     <b className="block py-4">{t?.name.ar ?? 'ابدأ من الصفر'}</b>
                   </button>
                 </form>

@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { pad2, remainingUntil, type Remaining } from '@/lib/format';
 import type { UIStrings } from '@/lib/i18n';
 
-/** العد التنازلي: بيتحدّث كل نص دقيقة. بيبلّش بعد ما الصفحة تفتح عشان ما يختلف عن نسخة الخادم */
-export function Countdown({ iso, ui }: { iso: string; ui: UIStrings }) {
+/** الوقت الباقي، بيتحدّث كل نص دقيقة. null لحد ما الصفحة تفتح، عشان ما يختلف عن نسخة الخادم */
+export function useRemaining(iso: string) {
   const [left, setLeft] = useState<Remaining | null>(null);
 
   useEffect(() => {
@@ -15,6 +15,12 @@ export function Countdown({ iso, ui }: { iso: string; ui: UIStrings }) {
     return () => clearInterval(id);
   }, [iso]);
 
+  return left;
+}
+
+/** العد التنازلي */
+export function Countdown({ iso, ui }: { iso: string; ui: UIStrings }) {
+  const left = useRemaining(iso);
   if (left?.done) return null;
 
   const boxes: [string, string, boolean][] = [

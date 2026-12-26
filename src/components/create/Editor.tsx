@@ -14,6 +14,7 @@ import { t, UI } from '@/lib/i18n';
 import type { Invitation, Occasion } from '@/lib/types';
 import { L10nField, Range, ReadyChips, Toggle } from './fields';
 import { PreviewFrame } from './PreviewFrame';
+import { ProgramField } from './ProgramField';
 
 const STEPS: { id: EditorStep; title: string }[] = [
   { id: 'cover', title: 'الغلاف' },
@@ -26,8 +27,8 @@ const STEPS: { id: EditorStep; title: string }[] = [
 const SAMPLE_GUEST = 'الأستاذ أحمد وعائلته';
 
 function toDraft(inv: Invitation): DraftInput {
-  const { templateId, occasion, lang, coverMode, opening, cover, bride, groom, families, intro, closing, note, eventAt, venue, address, mapUrl, showCountdown, showMapButton, music } = inv;
-  return { templateId, shadeId: inv.shade.id, occasion, lang, coverMode, opening, cover, bride, groom, families, intro, closing, note, eventAt, venue, address, mapUrl, showCountdown, showMapButton, music };
+  const { templateId, occasion, lang, coverMode, opening, cover, bride, groom, families, intro, closing, note, program, eventAt, venue, address, mapUrl, showCountdown, showMapButton, music } = inv;
+  return { templateId, shadeId: inv.shade.id, occasion, lang, coverMode, opening, cover, bride, groom, families, intro, closing, note, program, eventAt, venue, address, mapUrl, showCountdown, showMapButton, music };
 }
 
 export function Editor({ invitation, published, dashboardHref }: { invitation: Invitation; published: boolean; dashboardHref: '/org' | '/account' | null }) {
@@ -220,6 +221,7 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
             </label>
             <Toggle label="إظهار العد التنازلي" checked={draft.showCountdown} onChange={(v) => set('showCountdown', v)} />
             <Toggle label="إظهار زر الموقع" checked={draft.showMapButton} onChange={(v) => set('showMapButton', v)} />
+            <ProgramField items={draft.program ?? []} startTime={time} bilingual={bilingual} onChange={(v) => set('program', v)} />
           </>
         );
       case 'text':

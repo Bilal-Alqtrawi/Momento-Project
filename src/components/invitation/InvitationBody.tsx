@@ -7,6 +7,13 @@ import type { Invitation, Lang } from '@/lib/types';
 import { cn } from '@/lib/cn';
 import { LogoMark } from '@/components/ui/LogoMark';
 import { Countdown } from './Countdown';
+import { findTemplate } from '@/lib/catalog';
+import { EmblemInside } from './inside/EmblemInside';
+import { LiveInside } from './inside/LiveInside';
+import { Program, programOf } from './inside/parts';
+import { TatreezInside } from './inside/TatreezInside';
+import { VeilInside } from './inside/VeilInside';
+import { isLive } from './live/config';
 
 /** ظهور الأقسام وحدة ورا الثانية: تأخير 0.15–0.2 ثانية بين كل قسم */
 type Anim = { className: string; style: CSSProperties };
@@ -54,23 +61,37 @@ const icons = {
   ),
 };
 
-export function InvitationBody({
-  inv,
-  lang,
-  animate,
-  onAddToCalendar,
-}: {
+export interface InsideProps {
   inv: Invitation;
   lang: Lang;
   animate: boolean;
+  /** تأخير ظهور الأقسام (ث) لحد ما الغلاف يخلّص فتح */
+  delay?: number;
+  /** للمشاهد الحيّة بس: الغلاف لسا مسكّر فوق الدعوة */
+  closed?: boolean;
+  /** الضيف ضغط "تخطي": بدون حركة الفتح */
+  skipped?: boolean;
   onAddToCalendar: () => void;
-}) {
+}
+
+/** الدعوة من جوّا. القوالب المعتمدة الجديدة إلها تصميم داخلي كامل، والباقي هيدر بلون الدرجة وكروت */
+export function InvitationBody(props: InsideProps) {
+  const { art } = findTemplate(props.inv.templateId);
+  if (art === 'emblem') return <EmblemInside {...props} />;
+  if (art === 'tatreez') return <TatreezInside {...props} />;
+  if (art === 'veil') return <VeilInside {...props} />;
+  if (isLive(art)) return <LiveInside {...props} art={art} />;
+  return <CardsInside {...props} />;
+}
+
+function CardsInside({ inv, lang, animate, delay = 0, onAddToCalendar }: InsideProps) {
   const ui = UI[lang];
   const s = inv.shade;
   const date = formatEventDate(inv.eventAt, inv.timeZone, lang);
   const time = formatEventTime(inv.eventAt, inv.timeZone, lang);
   const showCountdown = inv.showCountdown && inv.status !== 'memory';
-  let d = 0.35;
+  const program = programOf(inv);
+  let d = 0.35 + delay;
   const next = () => rise((d += 0.15), animate);
 
   return (
@@ -92,7 +113,7 @@ export function InvitationBody({
           </Rise>
         )}
         <h1
-          className={cn(animate && 'animate-rise', 'relative mt-2.5 flex flex-col items-center font-display font-bold leading-tight md:flex-row md:gap-7')}
+          className={cn(animate && 'animate-rise', 'relative mt-2.5 flex max-w-full flex-col items-center font-display leading-tight font-bold wrap-anywhere md:flex-row md:gap-7')}
           style={{ animationDelay: `${(d += 0.2)}s`, color: s.main }}
         >
           <span className="text-[46px] md:text-[84px]">{t(inv.bride, lang)}</span>
@@ -155,6 +176,16 @@ export function InvitationBody({
             </div>
           )}
         </section>
+
+        {program.length > 0 && (
+          <section
+            className={cn(animate && 'animate-rise', 'flex flex-col items-center gap-2 rounded-3xl bg-white p-5 shadow-card md:col-span-2 md:rounded-[28px] md:p-8')}
+            style={{ animationDelay: `${(d += 0.2)}s` }}
+          >
+            <h2 className="font-display text-lg font-bold text-plum-dark">{ui.program}</h2>
+            <Program items={program} lang={lang} accent="var(--color-plum)" mark={<span aria-hidden className="block size-2.5 rounded-full bg-plum" />} />
+          </section>
+        )}
 
         <section
           className={cn(animate && 'animate-rise', 'flex flex-col items-center gap-3 px-6 pt-8 text-center md:col-span-2 md:pt-12')}

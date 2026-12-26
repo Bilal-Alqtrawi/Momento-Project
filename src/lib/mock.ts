@@ -140,6 +140,7 @@ export const DEMO_LINKS = [
   { href: '/i/rana-karim', label: 'رابط متوقف (خلص النشر التجريبي)' },
   { href: '/i/heba-omar', label: MEMORY_ENABLED ? 'ذكرى منتهية' : 'دعوة منتهية' },
   { href: '/i/not-a-real-link', label: 'رابط غلط' },
+  { href: '/dev/templates', label: 'القوالب بكل درجاتها' },
   { href: '/ui-kit', label: 'المكونات (UI kit)' },
   { href: '/dev/cards', label: 'كروت الدعوة بكل الحالات' },
 ];

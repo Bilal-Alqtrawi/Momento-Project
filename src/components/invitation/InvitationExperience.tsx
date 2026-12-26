@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatEventDate, formatEventTime } from '@/lib/format';
+import { findTemplate } from '@/lib/catalog';
 import { recordView } from '@/lib/actions/invitations';
 import { t, UI } from '@/lib/i18n';
 import type { Invitation, Lang } from '@/lib/types';
@@ -11,11 +12,16 @@ import { DesignedInvite } from '@/components/studio/Artboard';
 import { MemoryBody } from './MemoryBody';
 import { Cover } from './Cover';
 import { InvitationBody } from './InvitationBody';
+import { isLive } from './live/config';
 
 type Phase = 'cover' | 'opening' | 'open';
 
 /** مدة فتح الغلاف قبل ما يختفي (انقسام 0.9 ث) */
 const OPEN_MS = 950;
+/** نقش العمر: الذهب بيسيل (1.7 ث) وبعدها البوابة بتنفتح */
+const EMBLEM_OPEN_MS = 3300;
+/** الطرحة بترتفع بالكامل */
+const VEIL_OPEN_MS = 1950;
 
 /**
  * تجربة الضيف كاملة: الغلاف ← حركة الفتح ← الأقسام بتطلع وحدة ورا الثانية.
@@ -27,11 +33,16 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
   const [lang, setLang] = useState<Lang>('ar');
   const [muted, setMuted] = useState(Boolean(inv.memory));
   const [calOpen, setCalOpen] = useState(false);
+  const [bodyDelay, setBodyDelay] = useState(0);
+  const [skipped, setSkipped] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const ui = UI[lang];
   const dir = lang === 'en' ? 'ltr' : 'rtl';
   const bilingual = inv.lang === 'both';
+  const { art } = findTemplate(inv.templateId);
+  // المشهد الحي واحد للغلاف والدعوة، فالدعوة موجودة من الأول تحت الختم
+  const live = isLive(art);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -51,13 +62,19 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
 
   const open = () => {
     if (phase !== 'cover') return;
+    const moving = inv.coverMode === 'opening' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const doors = moving && art === 'emblem';
+    const veil = moving && art === 'veil';
+    if (doors) setBodyDelay(2);
+    if (veil) setBodyDelay(1);
     setPhase('opening');
     startMusic();
-    timer.current = setTimeout(() => setPhase('open'), OPEN_MS);
+    timer.current = setTimeout(() => setPhase('open'), doors ? EMBLEM_OPEN_MS : veil ? VEIL_OPEN_MS : OPEN_MS);
   };
 
   const skip = () => {
     clearTimeout(timer.current);
+    setSkipped(true);
     setPhase('open');
     startMusic();
   };
@@ -82,8 +99,8 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
     <div dir={dir} lang={lang} className="relative">
       {inv.status === 'memory' && inv.memory ? (
         <MemoryBody inv={inv} memory={inv.memory} lang={lang} guestLine={guestLine} />
-      ) : inv.design ? <DesignedInvite inv={inv} lang={lang} guest={guestLine} open={skip} /> : phase !== 'cover' && (
-        <InvitationBody inv={inv} lang={lang} animate onAddToCalendar={() => setCalOpen(true)} />
+      ) : inv.design ? <DesignedInvite inv={inv} lang={lang} guest={guestLine} open={skip} /> : (phase !== 'cover' || live) && (
+        <InvitationBody inv={inv} lang={lang} animate delay={bodyDelay} closed={phase === 'cover'} skipped={skipped} onAddToCalendar={() => setCalOpen(true)} />
       )}
 
       {!inv.design && phase !== 'open' && (

@@ -19,6 +19,7 @@ import { TemplateArt } from './TemplateArt';
  */
 export function BookTemplate({ lang, tpl, settings, onClose, closeLabel }: { lang: Lang; tpl: TemplateSummary; settings: Settings; onClose: () => void; closeLabel: string }) {
   const shades = templateShades(tpl.slug);
+  const [names, setNames] = useState({ bride: '', groom: '' });
   const [shadeId, setShadeId] = useState(shades[0].id);
   const shade = shades.find((s) => s.id === shadeId) ?? shades[0];
   const ar = lang === 'ar';
@@ -33,7 +34,7 @@ export function BookTemplate({ lang, tpl, settings, onClose, closeLabel }: { lan
 
       <div className="flex items-center justify-center bg-tint-2 px-10 pt-4 pb-6 md:rounded-s-[26px] md:p-8">
         <div className="w-full max-w-44 overflow-hidden rounded-xl shadow-card ring-1 ring-ink/10 md:max-w-72">
-          <TemplateArt art={tpl.art} shade={shade} />
+          <TemplateArt art={tpl.art} shade={shade} live names={names} />
         </div>
       </div>
 
@@ -47,6 +48,30 @@ export function BookTemplate({ lang, tpl, settings, onClose, closeLabel }: { lan
             <CloseIcon className="size-5" />
           </button>
         </div>
+
+        {tpl.art === 'emblem' && (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-semibold">{ar ? 'اكتبوا اسميكم لرؤية ختمكم' : 'Type your names to see your seal'}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {(['bride', 'groom'] as const).map((key) => (
+                <input
+                  key={key}
+                  name={key}
+                  value={names[key]}
+                  maxLength={24}
+                  autoComplete="off"
+                  aria-label={key === 'bride' ? (ar ? 'اسم العروس' : 'Bride') : ar ? 'اسم العريس' : 'Groom'}
+                  placeholder={key === 'bride' ? (ar ? 'اسم العروس' : 'Bride') : ar ? 'اسم العريس' : 'Groom'}
+                  onChange={(e) => setNames((n) => ({ ...n, [key]: e.target.value }))}
+                  className="min-h-11 w-full rounded-xl border border-line-strong bg-white px-3 text-base focus:border-plum"
+                />
+              ))}
+            </div>
+            <p className="text-xs leading-relaxed text-ink-3">
+              {ar ? 'دوائره من اسم العروس، وخطوطه من اسم العريس، وعدد حبّاته يوم مناسبتكم.' : 'Circles from her name, lines from his, and as many beads as the day of the month you marry.'}
+            </p>
+          </div>
+        )}
 
         <fieldset className="flex flex-col gap-2.5">
           <legend className="mb-2.5 text-sm font-semibold">

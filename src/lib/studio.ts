@@ -72,6 +72,9 @@ export function layer(kind: Kind, face: Face, id: string, y = 300, size = 18): L
     text: { ar: labels[kind] },
   };
 }
+/** قوالب بدون إطار: الأبيض النقي، وقوالب المشاهد (المشهد هو الإطار) */
+export const FRAMELESS = ['pure-white', 'life-emblem', 'tatreez', 'velvet-curtain', 'candle-path', 'levantine-gate', 'marble-gold', 'sea-sunset', 'lace-veil'];
+
 export function initialDesign(blank: boolean, slug = 'royal'): Design {
   const layers: Layer[] = [];
   function put(kind: Kind, y: number, size: number, face: Face = 'inside') {
@@ -99,7 +102,7 @@ export function initialDesign(blank: boolean, slug = 'royal'): Design {
   return {
     layers,
     blank,
-    frame: !blank && slug !== 'pure-white',
+    frame: !blank && !FRAMELESS.includes(slug),
     head: ['roses', 'aqd-qiran', 'pure-white'].includes(slug) ? 2 : 0,
     body: 1,
     opening: 'split',

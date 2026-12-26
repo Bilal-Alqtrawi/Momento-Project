@@ -30,6 +30,8 @@ export interface Shade {
   muted: string;
   btnBg: string;
   btnFg: string;
+  /** ألوان إضافية لقوالب المشاهد، بترتيب متفق عليه مع كل مشهد (--sc-1، --sc-2…) */
+  tones?: string[];
 }
 
 export interface CoverPhoto {
@@ -68,6 +70,8 @@ export interface Invitation {
   closing?: L10n;
   /** "ملاحظة للضيوف" الاختيارية */
   note?: L10n;
+  /** برنامج الحفل (اختياري)، لحد PROGRAM_MAX فقرة */
+  program?: ProgramItem[];
   /** ISO مع المنطقة الزمنية، مثلاً 2027-05-14T20:00:00+03:00 */
   eventAt: string;
   timeZone: string;
@@ -97,6 +101,18 @@ export interface Guest {
 /** أسلوب القالب (للتصنيف بالمعرض وصفحة الهبوط) */
 export type TemplateStyle = 'lux' | 'soft' | 'min';
 
+/** قوالب المشاهد: رسمتها بتطلع بالمعرض وعلى الغلاف وجوّا الدعوة */
+export type SceneKey = 'tatreez';
+
+/** المشاهد الحيّة: مرسومة بـ WebGL وبتنفتح مع الختم (components/invitation/live) */
+export type LiveKey = 'velvet' | 'candles' | 'court' | 'marble' | 'sea';
+
+/** فقرة ببرنامج الحفل. الوقت "20:30" */
+export interface ProgramItem {
+  time: string;
+  label: L10n;
+}
+
 /** ملخّص قالب للعرض بالكروت. الصورة الحقيقية رح تيجي من الخادم، هلق بنرسمها بـ art */
 export interface TemplateSummary {
   slug: string;
@@ -106,7 +122,7 @@ export interface TemplateSummary {
   /** وصف قصير للشكل: "إطار مزدوج"، "رسم زهور"… */
   tagline: L10n;
   /** TODO(backend): مؤقتاً مفتاح رسمة جاهزة بالواجهة، بعدين بيصير رابط صورة الغلاف */
-  art: 'royal' | 'pure' | 'night' | 'rose' | 'katb' | 'wax';
+  art: 'royal' | 'pure' | 'night' | 'rose' | 'katb' | 'wax' | 'emblem' | 'veil' | SceneKey | LiveKey;
 }
 
 /** رأي عميل وافقت عليه الإدارة (Review بحالة approved) */

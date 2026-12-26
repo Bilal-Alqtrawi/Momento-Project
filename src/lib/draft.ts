@@ -4,10 +4,13 @@ import type { Invitation } from './types';
 export type DraftInput = Pick<
   Invitation,
   | 'design' | 'templateId' | 'occasion' | 'lang' | 'coverMode' | 'opening' | 'cover' | 'bride' | 'groom' | 'families' | 'intro'
-  | 'closing' | 'note' | 'eventAt' | 'venue' | 'address' | 'mapUrl' | 'showCountdown' | 'showMapButton' | 'music'
+  | 'closing' | 'note' | 'program' | 'eventAt' | 'venue' | 'address' | 'mapUrl' | 'showCountdown' | 'showMapButton' | 'music'
 > & { shadeId: string };
 
 export const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
+
+/** أكثر عدد فقرات ببرنامج الحفل */
+export const PROGRAM_MAX = 8;
 
 export type EditorStep = 'cover' | 'names' | 'date' | 'text' | 'music';
 
