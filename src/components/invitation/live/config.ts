@@ -25,10 +25,15 @@ interface LiveConfig {
   /** مكان الختم على الغلاف وحجمه */
   sealTop: string;
   sealSize: string;
+  /** تصغير الأسماء لما المساحة ضيقة (1 = الحجم الكامل) */
+  nameScale?: number;
   garland?: (shade: Shade) => GarlandOptions;
 }
 
 const above = (units: number) => `calc(50% - var(--u) * ${units})`;
+
+const SEAL = 'calc(var(--u) * 0.54)';
+const SEAL_SMALL = 'calc(var(--u) * 0.46)';
 
 export const LIVE: Record<LiveKey, LiveConfig> = {
   velvet: {
@@ -78,12 +83,36 @@ export const LIVE: Record<LiveKey, LiveConfig> = {
     sealSize: 'calc(var(--u) * 0.46)',
     garland: () => ({ p: PEACH, p2: WHITE, green: [112, 128, 92], seed: 33, h: 360, low: 0, head: 215, n: 26, sprigs: 22, breath: 12, gather: 0.36, size: 36, reach: 130 }),
   },
+  crystal: { rest: 0.34, ms: 3200, font: 'font-script', namesTop: above(0.46), sealTop: above(0.5), sealSize: SEAL },
+  silk: { rest: 0.42, ms: 3200, font: 'font-gulzar', namesTop: above(0.7), sealTop: above(0.58), sealSize: SEAL },
+  mashrabiya: { rest: 0.36, ms: 3000, font: 'font-messiri', namesTop: above(0.5), sealTop: above(0.54), sealSize: SEAL },
+  envelope: {
+    rest: 0,
+    ms: 3600,
+    font: 'font-verse',
+    namesTop: above(0.68),
+    sealTop: above(0.24),
+    sealSize: 'calc(var(--u) * 0.5)',
+    garland: () => ({ p: WHITE, p2: BLUSH, green: [118, 138, 104], h: 300, low: -30, head: 150, seed: 12, n: 26, sprigs: 22, breath: 12, gather: 0.36, size: 36, reach: 110 }),
+  },
+  lanterns: { rest: 0.5, ms: 4200, font: 'font-script', namesTop: above(0.72), sealTop: above(0.8), sealSize: SEAL_SMALL },
+  rosewater: { rest: 0.3, ms: 3400, font: 'font-script', namesTop: above(0.46), sealTop: above(0.5), sealSize: SEAL },
+  peacock: { rest: 0.5, ms: 3400, font: 'font-gulzar', namesTop: above(0.78), sealTop: above(0.81), sealSize: SEAL_SMALL, nameScale: 0.82 },
+  dome: { rest: 0.3, ms: 3600, font: 'font-verse', namesTop: above(0.52), sealTop: above(0.7), sealSize: SEAL, nameScale: 0.78 },
+  arches: { rest: 0.12, ms: 4600, font: 'font-messiri', namesTop: above(0.5), sealTop: above(0.56), sealSize: SEAL, nameScale: 0.94 },
+  jouri: { rest: 0.35, ms: 4200, font: 'font-script', namesTop: above(0.82), sealTop: above(0.82), sealSize: SEAL_SMALL, nameScale: 0.9 },
 };
 
 export const isLive = (art: string): art is LiveKey => Object.hasOwn(LIVE, art);
 
-/** صورة ثابتة للمشهد: للكروت، ولما الجهاز ما بيدعم WebGL */
+/** صورة ثابتة للمشهد مفتوح: لما الجهاز ما بيدعم WebGL */
 export const posterOf = (shade: Shade) => `/templates/${shade.id}.webp`;
+
+/** صورة المشهد وهو لسا غلاف (بدون الختم): لكروت المعرض. مقاسها 640×960 = أعلى شاشة الجوال */
+export const coverPosterOf = (shade: Shade) => `/templates/covers/${shade.id}.webp`;
+
+/** غلاف بشاشة جوال كاملة (540×1124)، لجوالات أول صفحة الهبوط بس */
+export const coverPhoneOf = (shade: Shade) => `/templates/phone/${shade.id}.webp`;
 
 export const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
@@ -92,7 +121,7 @@ export const isDark = (shade: Shade) => rgb(shade.main).reduce((sum, v) => sum +
 
 /** ألوان المشهد كمتغيرات. نفس أسماء متغيرات الختم (Emblem) عشان ينرسم بنفس الذهب */
 export function liveVars(shade: Shade) {
-  const [, , , , gold, light, sealIn, sealOut, card] = shade.tones ?? [];
+  const [, , , , gold, light, sealIn, sealOut, card, a, b, c] = shade.tones ?? [];
   return {
     '--lv-ink': shade.main,
     '--lv-accent': shade.accent,
@@ -104,6 +133,9 @@ export function liveVars(shade: Shade) {
     '--lv-solid': card,
     '--lv-line': `color-mix(in srgb, ${shade.accent} 32%, transparent)`,
     '--lv-box': `color-mix(in srgb, ${shade.accent} 11%, transparent)`,
+    '--lv-a': a,
+    '--lv-b': b,
+    '--lv-c': c,
     '--em-gold': gold,
     '--em-light': light,
     '--em-deep': gold,

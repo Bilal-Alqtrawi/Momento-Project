@@ -1,6 +1,6 @@
 import { MEMORY_ENABLED } from '@/lib/features';
 import type { Metadata } from 'next';
-import { Badge, BrandLoader, Button, ButtonLink, CopyButton, Field, Logo, LogoMark, ProgressBar } from '@/components/ui';
+import { Badge, BrandLoader, Button, ButtonLink, CopyButton, Field, Logo, LogoMark, ProgressBar, TextArea } from '@/components/ui';
 import { CheckboxDemo, SegmentedDemo, SheetDemo, StarRatingDemo, TabsDemo } from './demos';
 
 export const metadata: Metadata = { title: 'المكونات', robots: { index: false } };
@@ -80,6 +80,7 @@ export default function UiKitPage() {
         <h2 className="text-xl font-semibold">الأزرار</h2>
         <div className="flex flex-wrap items-center gap-3">
           <Button>زر رئيسي</Button>
+          <Button variant="soft">زر هادئ</Button>
           <Button variant="secondary">زر ثانوي</Button>
           <Button variant="neutral">زر عادي</Button>
           <Button variant="dark">زر غامق</Button>
@@ -131,9 +132,10 @@ export default function UiKitPage() {
       <section className="flex flex-col gap-4">
         <h2 className="text-xl font-semibold">الحقول</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="اسم العروس" defaultValue="سارة" />
+          <Field label="اسم العروس" placeholder="مثلاً: سارة" />
           <Field label="سطر العائلات" optional placeholder="يتشرّف آل ... وآل ... بدعوتكم" hint="بيظهر فوق الأسماء" />
           <Field label="رابط دعوتكم" dir="ltr" defaultValue="sara mohammad" error="حروف إنجليزية صغيرة وأرقام وشَرطة بس" />
+          <TextArea label="ملاحظة للضيوف" optional maxLength={200} placeholder="مثلاً: يُرجى الحضور قبل الموعد بنصف ساعة" />
         </div>
       </section>
 

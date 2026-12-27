@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button, Checkbox, Field } from '@/components/ui';
 import { signUp } from '@/lib/actions/auth';
 import { cn } from '@/lib/cn';
+import { EMAIL_EXAMPLE, PHONE_EXAMPLE } from '@/lib/placeholders';
 import { formatNumber } from '@/lib/format';
 import type { Settings } from '@/lib/mock';
 import type { AccountType } from '@/lib/types';
@@ -13,7 +14,7 @@ import { Divider, FormError, PasswordField, SocialButtons, useAuthForm } from '.
 export function SignupForm({ settings, initialType, next }: { settings: Settings; initialType: AccountType; next: string }) {
   const [type, setType] = useState<AccountType>(initialType);
   const [pack, setPack] = useState(settings.orgPacks[0].count);
-  const { errors, pending, onSubmit } = useAuthForm(signUp);
+  const { errors, pending, formProps } = useAuthForm(signUp);
   const money = (n: number) => `${formatNumber(n)} ${settings.currency}`;
 
   const types = [
@@ -65,14 +66,14 @@ export function SignupForm({ settings, initialType, next }: { settings: Settings
       <SocialButtons type={type} next={next} />
       <Divider>أو بالبريد الإلكتروني</Divider>
 
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <form {...formProps} className="flex flex-col gap-4">
         <input type="hidden" name="type" value={type} />
         <input type="hidden" name="pack" value={pack} />
         <input type="hidden" name="next" value={next} />
-        <Field label="الاسم" name="name" autoComplete="name" placeholder="الاسم الكامل" error={errors.name} />
-        <Field label="البريد الإلكتروني" name="email" type="email" dir="ltr" autoComplete="email" placeholder="name@email.com" error={errors.email} />
-        <Field label="رقم الواتساب" name="phone" type="tel" dir="ltr" autoComplete="tel" placeholder="+970 5X XXX XXXX" hint="لإرسال رابط دعوتكم إليه" error={errors.phone} />
-        <PasswordField label="كلمة المرور" name="password" autoComplete="new-password" hint="8 أحرف على الأقل" error={errors.password} />
+        <Field label="الاسم" name="name" autoComplete="name" placeholder="مثلاً: سارة الخطيب" error={errors.name} />
+        <Field label="البريد الإلكتروني" name="email" type="email" dir="ltr" autoComplete="email" placeholder={EMAIL_EXAMPLE} error={errors.email} />
+        <Field label="رقم الواتساب" name="phone" type="tel" dir="ltr" autoComplete="tel" placeholder={PHONE_EXAMPLE} hint="مع رمز الدولة، لإرسال رابط دعوتكم إليه" error={errors.phone} />
+        <PasswordField label="كلمة المرور" name="password" autoComplete="new-password" placeholder="اختاروا كلمة مرور" hint="8 أحرف على الأقل" error={errors.password} />
         <div className="flex flex-col gap-1">
           <Checkbox
             name="terms"

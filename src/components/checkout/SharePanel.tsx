@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, ButtonLink, CopyButton, inputBase } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { Button, ButtonLink, CopyButton, TextArea } from '@/components/ui';
 
 export interface ShareMessage {
   id: string;
@@ -27,10 +26,7 @@ export function SharePanel({ url, qr, messages }: { url: string; qr: string; mes
             نسخ الرابط
           </CopyButton>
         </div>
-        <label htmlFor="wa" className="text-sm font-bold">
-          رسالة واتساب
-        </label>
-        <textarea id="wa" rows={4} value={text} onChange={(e) => setText(e.target.value)} className={cn(inputBase, 'border-line-strong text-sm leading-7')} />
+        <TextArea label="رسالة واتساب" hint="يمكنكم تعديل النص قبل الإرسال" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="اكتبوا رسالة الدعوة مع الرابط" />
         <div role="radiogroup" aria-label="أسلوب الرسالة" className="flex gap-2">
           {messages.map((m) => (
             <button

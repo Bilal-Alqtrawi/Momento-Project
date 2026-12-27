@@ -2,7 +2,7 @@
 import { MEMORY_ENABLED } from '@/lib/features';
 import type { ButtonVariant } from '@/components/ui';
 import { formatNumber, formatShortDate, formatWeekday } from '@/lib/format';
-import { ACCOUNT, t } from '@/lib/i18n';
+import { ACCOUNT, t, UI } from '@/lib/i18n';
 import type { Settings } from '@/lib/mock';
 import type { InvitationCard, InvitationStatus, Lang } from '@/lib/types';
 
@@ -37,6 +37,7 @@ export function cardView(card: InvitationCard, settings: Settings, now: number):
 }
 
 export function cardTitle(card: InvitationCard, lang: Lang = 'ar'): string {
+  if (!card.named) return lang === 'ar' ? `${UI.ar.occasion[card.occasion]} جديدة` : `New ${UI.en.occasion[card.occasion]}`;
   return ACCOUNT[lang].card.title(card.occasion, t(card.bride, lang), t(card.groom, lang));
 }
 
@@ -117,7 +118,7 @@ export function cardActions(card: InvitationCard, view: CardView, settings: Sett
       return [{ label: s.share, short: s.shareShort, href: `/i/${card.slug}/published`, variant: 'primary' }, edit];
     case 'draft':
       return [
-        { label: s.continue, href: editHref, variant: 'primary' },
+        { label: s.continue, href: editHref, variant: 'soft' },
         { label: lang === 'ar' ? 'معاينة' : 'Preview', action: 'preview', href: `/preview/${card.id}?full=1`, variant: 'neutral' },
       ];
     case 'trial':

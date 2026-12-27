@@ -63,7 +63,7 @@ export function Artboard({ inv, face, lang, guest, selected, drag }: Props) {
       {emblem && (
         <span aria-hidden className="pointer-events-none absolute inset-0" style={emblemVars(s)}>
           <EmblemPattern {...emblem} />
-          <Emblem {...emblem} className={face === 'inside' ? 'mx-auto mt-[45cqw] w-[90cqw] opacity-15' : 'mx-auto mt-[36cqw] w-[96cqw] opacity-35'} />
+          <Emblem {...emblem} still className={face === 'inside' ? 'mx-auto mt-[45cqw] w-[90cqw] opacity-15' : 'mx-auto mt-[36cqw] w-[96cqw] opacity-35'} />
         </span>
       )}
       {plain && isLive(art) && <img alt="" src={posterOf(s)} draggable={false} className={'pointer-events-none absolute inset-0 size-full object-cover' + (face === 'inside' ? ' opacity-35' : '')} />}

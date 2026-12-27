@@ -1,6 +1,6 @@
 import { useActions, useEditor } from './store';
 import styles from './studio.module.css';
-import { TEMPLATES } from '@/lib/catalog';
+import { findTemplate } from '@/lib/catalog';
 import { useAutoSave, saveLabels } from '../create/useAutoSave';
 import type { Invitation } from '@/lib/types';
 import { useShortcuts } from './useShortcuts';
@@ -34,7 +34,7 @@ export function EditorHeader({ credit }: { credit: number }) {
           {bride || 'دعوة جديدة'} {groom && ' & ' + groom}
         </b>{' '}
         · {statusOfCard === 'draft' ? 'مسودة' : 'منشورة'}
-        <p>المحرر المتقدم · {blank ? 'من الصفر' : TEMPLATES.find((t) => t.slug === template)?.name.ar}</p>
+        <p>المحرر المتقدم · {blank ? 'من الصفر' : findTemplate(template).name.ar}</p>
       </section>
       <span className="flex-1" />
       <button

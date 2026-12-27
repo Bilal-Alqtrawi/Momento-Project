@@ -73,7 +73,7 @@ export function layer(kind: Kind, face: Face, id: string, y = 300, size = 18): L
   };
 }
 /** قوالب بدون إطار: الأبيض النقي، وقوالب المشاهد (المشهد هو الإطار) */
-export const FRAMELESS = ['pure-white', 'life-emblem', 'tatreez', 'velvet-curtain', 'candle-path', 'levantine-gate', 'marble-gold', 'sea-sunset', 'lace-veil'];
+export const FRAMELESS = ['pure-white', 'life-emblem', 'tatreez', 'velvet-curtain', 'candle-path', 'levantine-gate', 'marble-gold', 'sea-sunset', 'lace-veil', 'crystal-curtain', 'silk-pearls', 'mashrabiya', 'sealed-envelope', 'sky-lanterns', 'rose-water', 'peacock', 'golden-dome', 'stone-arcade', 'jouri-rose'];
 
 export function initialDesign(blank: boolean, slug = 'royal'): Design {
   const layers: Layer[] = [];

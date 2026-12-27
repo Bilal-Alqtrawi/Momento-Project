@@ -75,7 +75,7 @@ export function AuthShell({
               <span className="h-17.5 w-13 shrink-0 rounded-[10px] border border-gold/60" style={{ background: draft.shade.bg }} />
               <span className="flex flex-col gap-0.5">
                 <span className="font-display font-semibold">{cardTitle(draft)}</span>
-                <span className="text-xs text-ink-3">قالب {t(findTemplate(templateId ?? '').name, 'ar')} · مسودة</span>
+                <span className="text-xs text-ink-3">{templateId && `قالب ${t(findTemplate(templateId).name, 'ar')} · `}مسودة</span>
               </span>
             </div>
             <span className="rounded-xl bg-tint px-3.5 py-2.5 text-[13px] font-semibold text-plum">✓ المسودة محفوظة</span>

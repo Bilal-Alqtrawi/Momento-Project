@@ -4,9 +4,9 @@ import { Suspense } from 'react';
 import { NavigationProgress } from '@/components/ui/NavigationProgress';
 import './globals.css';
 
+/** خط متغيّر: وجه واحد لكل الأوزان، بدل ما يعيد المتصفح ترتيب الصفحة مع وصول كل وزن */
 const alexandria = Alexandria({
   subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-alexandria',
   display: 'swap',
 });
@@ -23,6 +23,7 @@ const amiri = Amiri({
   weight: ['400', '700'],
   variable: '--font-amiri',
   display: 'swap',
+  preload: false,
 });
 
 /** خط الرقعة: أسماء العروسين بقوالب المشاهد بس، فما بنحمّله مسبقاً */

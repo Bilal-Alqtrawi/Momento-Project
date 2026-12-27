@@ -12,7 +12,7 @@ export function RouteHeader({ type, name }: { type: AccountType; name: string })
   const items = NAV[type];
   const pathname = usePathname();
   if (/^\/account\/i\/[^/]+\/guests$/.test(pathname)) {
-    return <AccountHeader title={ACCOUNT.ar.guests.title} back={{ href: '/account', label: ACCOUNT.ar.guests.back }} />;
+    return <AccountHeader title={ACCOUNT.ar.guests.title} back={{ href: '/account/guests', label: ACCOUNT.ar.guests.back }} />;
   }
   if (/^\/account\/i\/[^/]+\/memory$/.test(pathname)) {
     return <AccountHeader title={ACCOUNT.ar.memory.crumb} back={{ href: '/account', label: ACCOUNT.ar.guests.back }} />;

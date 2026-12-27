@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Field } from '@/components/ui';
 import { signIn } from '@/lib/actions/auth';
+import { EMAIL_EXAMPLE } from '@/lib/placeholders';
 import { Divider, FormError, PasswordField, SocialButtons, useAuthForm } from './parts';
 
 export function LoginForm({ next, demo }: { next: string; demo?: { password: string; accounts: { email: string; label: string }[] } }) {
-  const { errors, pending, onSubmit } = useAuthForm(signIn);
+  const { errors, pending, formProps } = useAuthForm(signIn);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -21,15 +22,17 @@ export function LoginForm({ next, demo }: { next: string; demo?: { password: str
       <SocialButtons type="customer" next={next} />
       <Divider>أو بالبريد الإلكتروني</Divider>
 
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <form {...formProps} className="flex flex-col gap-4">
         <input type="hidden" name="next" value={next} />
         <FormError>{errors.form}</FormError>
         <Field
           label="البريد الإلكتروني"
           name="email"
           type="email"
-          dir="rtl"
+          dir="ltr"
           autoComplete="email"
+          placeholder={EMAIL_EXAMPLE}
+          error={errors.email}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
@@ -37,10 +40,12 @@ export function LoginForm({ next, demo }: { next: string; demo?: { password: str
           label="كلمة المرور"
           name="password"
           autoComplete="current-password"
+          placeholder="أدخلوا كلمة المرور"
+          error={errors.password}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <Link href="/forgot-password" className="-mt-2 self-start text-[13px] font-semibold text-plum">
+        <Link href="/forgot-password" className="-mt-1.5 self-start text-[13px] font-semibold text-plum">
           نسيتم كلمة المرور؟
         </Link>
         <Button type="submit" size="lg" disabled={pending} className="w-full">

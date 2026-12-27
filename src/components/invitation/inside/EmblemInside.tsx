@@ -119,7 +119,7 @@ export function EmblemInside({ inv, lang, animate, delay = 0, onAddToCalendar }:
           <div className="emblem-door relative flex flex-col items-center gap-3 overflow-hidden rounded-t-[14rem] rounded-b-3xl px-9 pt-16 pb-14 shadow-card">
             <span aria-hidden className="absolute inset-2.5 rounded-t-[13.5rem] rounded-b-2xl border border-(--em-gold) opacity-70" />
             <span aria-hidden className="absolute inset-4.5 rounded-t-[13rem] rounded-b-xl border border-(--em-gold) opacity-30" />
-            <Emblem {...seal} className="mb-3 w-28" />
+            <Emblem {...seal} still className="mb-3 w-28" />
             <Title>{t(inv.venue, lang)}</Title>
             {t(inv.address, lang) && <p style={{ color: s.muted }}>{t(inv.address, lang)}</p>}
             <span className="relative mt-4">

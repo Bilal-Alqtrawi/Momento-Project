@@ -101,7 +101,7 @@ export function EmblemCover({ inv, lang, guestLine, opening, onOpen, onSkip, emb
       </button>
 
       {!opening && !embedded && (
-        <button type="button" onClick={onSkip} className="absolute end-6 top-6 rounded-full border border-white/30 bg-ink/45 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur md:end-10 md:top-8">
+        <button type="button" onClick={onSkip} className="absolute end-6 top-6 rounded-full border border-white/30 bg-ink/60 px-3.5 py-1.5 text-xs font-semibold text-white md:end-10 md:top-8">
           {ui.skip}
         </button>
       )}

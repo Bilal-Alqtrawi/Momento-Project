@@ -2,8 +2,7 @@
 
 import { useId, useState, type FormEvent } from 'react';
 import { useToast } from '@/components/ui/Toast';
-import { Button, Checkbox, inputBase, StarRating } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { Button, Checkbox, StarRating, TextArea } from '@/components/ui';
 import { ACCOUNT } from '@/lib/i18n';
 import { submitReview } from '@/lib/actions/account';
 import type { InvitationCard } from '@/lib/types';
@@ -64,10 +63,7 @@ export function ReviewPrompt({ card }: { card: InvitationCard }) {
               setError('');
             }}
           />
-          <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
-            {s.textLabel}
-            <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={s.placeholder} className={cn(inputBase, 'resize-y border-line-strong font-normal')} />
-          </label>
+          <TextArea label={s.textLabel} optional maxLength={600} value={text} onChange={(e) => setText(e.target.value)} placeholder={s.placeholder} />
           <Checkbox checked={consent} onChange={(e) => setConsent(e.target.checked)} label={<span className="text-[13px] font-normal text-ink-2">{s.consent}</span>} />
           {error && (
             <p id={errorId} role="alert" className="text-[13px] font-semibold text-error">

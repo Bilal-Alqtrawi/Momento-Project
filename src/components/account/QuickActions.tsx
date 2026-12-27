@@ -38,7 +38,7 @@ export function QuickActions({ card, title, onDelete }: { card: InvitationCard; 
   }
 
   return (
-    <div ref={root} className="absolute end-3.5 top-3.5 z-10" onKeyDown={(e) => {
+    <div ref={root} className="absolute end-2.5 top-2.5 z-10" onKeyDown={(e) => {
       if (open && e.key === 'Escape') close();
     }}>
       <button

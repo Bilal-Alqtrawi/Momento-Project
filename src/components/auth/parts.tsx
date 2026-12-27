@@ -1,34 +1,60 @@
 'use client';
 
-import { startTransition, useActionState, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
+import { startTransition, useActionState, useEffect, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react';
 import { Button, Field, Sheet } from '@/components/ui';
 import { signInWithProvider, type AuthState } from '@/lib/actions/auth';
+import { EMAIL_EXAMPLE } from '@/lib/placeholders';
 
 const EMPTY: AuthState = { errors: {} };
 
 /**
  * مثل useActionState بس بدون ما React يفضّي الحقول بعد الإرسال
  * (لازم تضل القيم لما يرجع خطأ تحقق).
+ * الخطأ بيختفي أول ما يتعدّل حقله، وبعد الإرسال التركيز بيروح لأول حقل فيه خطأ.
  */
 export function useAuthForm(action: (state: AuthState, form: FormData) => Promise<AuthState>) {
   const [state, dispatch, pending] = useActionState(action, EMPTY);
+  const form = useRef<HTMLFormElement>(null);
+  const [edited, setEdited] = useState<string[]>([]);
+
+  useEffect(() => {
+    const first = Object.keys(state.errors).find((key) => key !== 'form');
+    if (first) form.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+  }, [state]);
+
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    form.current = event.currentTarget;
+    setEdited([]);
     const data = new FormData(event.currentTarget);
     startTransition(() => dispatch(data));
   };
-  return { errors: state.errors, pending, onSubmit };
+  const onInput = (event: FormEvent<HTMLFormElement>) => {
+    const { name } = event.target as HTMLInputElement;
+    if (name && !edited.includes(name)) setEdited([...edited, name]);
+  };
+  const errors: AuthState['errors'] = Object.fromEntries(Object.entries(state.errors).filter(([key]) => (key === 'form' ? !edited.length : !edited.includes(key))));
+  return { errors, pending, formProps: { onSubmit, onInput, noValidate: true } };
 }
 
 export function PasswordField(props: Omit<ComponentProps<typeof Field>, 'type'>) {
   const [shown, setShown] = useState(false);
   return (
-    <div className="flex flex-col gap-1.5">
-      <Field {...props} type={shown ? 'text' : 'password'} />
-      <button type="button" aria-pressed={shown} onClick={() => setShown(!shown)} className="self-end text-xs font-semibold text-plum">
-        {shown ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-      </button>
-    </div>
+    <Field
+      {...props}
+      type={shown ? 'text' : 'password'}
+      autoCapitalize="none"
+      spellCheck={false}
+      action={
+        <button type="button" aria-label="إظهار كلمة المرور" aria-pressed={shown} onClick={() => setShown(!shown)} className="grid size-10 place-items-center rounded-lg text-ink-3 hover:text-plum aria-pressed:text-plum">
+          <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="size-5">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+            {!shown && <path d="M4 4l16 16" />}
+          </svg>
+        </button>
+      }
+    />
   );
 }
 
@@ -78,7 +104,7 @@ const PROVIDERS = {
 /** أزرار Google و Apple. بوضع التجربة بنطلب الاسم والبريد بدل نافذة المزوّد */
 export function SocialButtons({ type, next }: { type: string; next: string }) {
   const [provider, setProvider] = useState<keyof typeof PROVIDERS | null>(null);
-  const { errors, pending, onSubmit } = useAuthForm(signInWithProvider);
+  const { errors, pending, formProps } = useAuthForm(signInWithProvider);
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -90,7 +116,7 @@ export function SocialButtons({ type, next }: { type: string; next: string }) {
 
       <Sheet open={provider !== null} onClose={() => setProvider(null)} title="تسجيل دخول تجريبي">
         {provider && (
-          <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
+          <form {...formProps} className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">المتابعة باستخدام {PROVIDERS[provider].name}</h2>
             <p className="rounded-xl bg-warning-bg px-3.5 py-2.5 text-[13px] leading-6 text-warning-ink">
               وضع تجريبي: ستحل نافذة {PROVIDERS[provider].name} الرسمية محل هذه الخطوة عند ربط الخادم.
@@ -98,8 +124,8 @@ export function SocialButtons({ type, next }: { type: string; next: string }) {
             <input type="hidden" name="provider" value={provider} />
             <input type="hidden" name="type" value={type} />
             <input type="hidden" name="next" value={next} />
-            <Field label="الاسم" name="name" autoComplete="name" error={errors.name} />
-            <Field label="البريد الإلكتروني" name="email" type="email" dir="ltr" autoComplete="email" error={errors.email} />
+            <Field label="الاسم" name="name" autoComplete="name" placeholder="مثلاً: سارة الخطيب" error={errors.name} />
+            <Field label="البريد الإلكتروني" name="email" type="email" dir="ltr" autoComplete="email" placeholder={EMAIL_EXAMPLE} error={errors.email} />
             <Button type="submit" size="lg" disabled={pending}>
               متابعة
             </Button>

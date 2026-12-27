@@ -113,7 +113,7 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
           type="button"
           onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
           lang={lang === 'ar' ? 'en' : 'ar'}
-          className="fixed start-5 top-5 z-40 rounded-full border border-white/30 bg-ink/45 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur md:start-10 md:top-8"
+          className="fixed start-5 top-5 z-40 rounded-full border border-white/30 bg-ink/60 px-3.5 py-1.5 text-xs font-bold text-white md:start-10 md:top-8"
         >
           {ui.switchLang}
         </button>
@@ -125,7 +125,7 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
           aria-pressed={muted}
           aria-label={muted ? ui.unmuteLabel : ui.muteLabel}
           className={cn(
-            'fixed end-5 top-5 z-40 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-ink/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur md:end-10 md:top-8',
+            'fixed end-5 top-5 z-40 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-ink/60 px-3 py-1.5 text-xs font-semibold text-white md:end-10 md:top-8',
           )}
         >
           <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LogoMark } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { SITE, UI } from '@/lib/i18n';
+import { SITE } from '@/lib/i18n';
 import type { Lang } from '@/lib/types';
-import { CloseIcon, CopyIcon, LinkIcon, ShieldIcon, StarIcon, UsersIcon } from './icons';
+import { CloseIcon, CopyIcon, LinkIcon, ShieldIcon, UsersIcon } from './icons';
+import { PhoneCover } from './PhoneCover';
 import { useReveal } from './useReveal';
 
 /** حشوة الكرت. نفس القيمة بتنطرح تحت الجوال عشان يوصل لحافة الكرت */
@@ -219,7 +220,7 @@ export function NamedInvite({ lang = 'ar', includedNames }: { lang?: Lang; inclu
           <div className={cn('relative h-[clamp(22rem,17rem+12vw,29rem)] overflow-hidden', PULL_DOWN)}>
             <div className="scroll-parallax [--parallax:2.5rem]">
               <div style={delay(150)} className="reveal-up">
-                <PhoneCover lang={lang} name={shown} typing={typing} flash={flash} />
+                <GuestPhone lang={lang} name={shown} typing={typing} flash={flash} />
               </div>
             </div>
           </div>
@@ -295,37 +296,22 @@ function LinkCard({ label, base, copy, token }: { label: string; base: string; c
   );
 }
 
-/** غلاف الدعوة متل ما بيشوفه الضيف (Cover بصفحة الضيف)، مصغّر جوّا جوال. الأحجام بـ cqw */
-function PhoneCover({ lang, name, typing, flash }: { lang: Lang; name: string; typing: boolean; flash: number }) {
+/** غلاف قالب "فوانيس السماء" مثل ما بيشوفه الضيف، والاسم المكتوب بيطلع عليه فوراً */
+function GuestPhone({ lang, name, typing, flash }: { lang: Lang; name: string; typing: boolean; flash: number }) {
   const s = SITE[lang].named;
-  const ui = UI[lang];
   return (
     <div className={cn('relative h-fit rounded-t-[2.6rem] bg-ink px-2.5 pt-2.5 shadow-device-plum ring-1 ring-white/10', PHONE_W)}>
-      <div className="@container relative aspect-[9/17] overflow-hidden rounded-t-[2.1rem] bg-hero text-center">
-        {/* شريط الحالة */}
-        <span className="absolute inset-x-0 top-[3.5cqw] mx-auto h-[7cqw] w-[30%] rounded-full bg-ink" />
-        <span className="absolute start-[7cqw] top-[4.2cqw] font-display text-[3.8cqw] font-semibold text-white/85">9:41</span>
-        <span className="absolute end-[6cqw] top-[12cqw] rounded-full border border-white/30 bg-white/15 px-[3cqw] py-[1cqw] text-[3.4cqw] font-semibold text-white">
-          {ui.skip}
-        </span>
-
-        {/* الإطار الذهبي */}
-        <span className="absolute inset-x-[4.5cqw] top-[22cqw] bottom-0 rounded-t-[9cqw] border border-b-0 border-gold/60" />
-
-        {/* النص الفوقاني */}
-        <div className="absolute inset-x-0 top-0 flex h-1/2 flex-col items-center justify-end gap-[1.6cqw] px-[11cqw] pb-[19cqw]">
-          <span className="mb-[3cqw] font-verse text-[5cqw] leading-[1.8] text-gold">{s.phone.verse}</span>
-          <span className="text-[4cqw] text-white/75">{ui.to}</span>
-          <span className="relative max-w-full overflow-hidden">
-            <span
-              key={flash}
-              className={cn(
-                'line-clamp-2 animate-name-in font-display text-[7.4cqw] leading-snug font-bold break-words',
-                name ? 'text-white' : 'text-white/45',
-              )}
-            >
+      <PhoneCover
+        slug="sky-lanterns"
+        lang={lang}
+        guestLarge
+        tapUnderSeal
+        className="aspect-[9/17] rounded-t-[2.1rem]"
+        guest={
+          <span className="relative block overflow-hidden">
+            <span key={flash} className={cn('line-clamp-2 min-h-[1.375em] animate-name-in break-words', !name && 'opacity-50')}>
               {name || (!typing && s.fallback)}
-              {typing && <span className="ms-[0.6cqw] inline-block h-[0.95em] w-[0.7cqw] animate-caret bg-orange align-middle" />}
+              {typing && <span className="ms-0.5 inline-block h-[0.95em] w-0.5 animate-caret bg-orange align-middle" />}
             </span>
             {flash > 0 && (
               <span
@@ -334,31 +320,10 @@ function PhoneCover({ lang, name, typing, flash }: { lang: Lang; name: string; t
               />
             )}
           </span>
-        </div>
-
-        {/* الختم: بينبض كل ما يتبدّل الاسم */}
-        <span className="absolute inset-x-0 top-1/2 mx-auto size-[26cqw] -translate-y-1/2">
-          <span
-            key={flash}
-            className="absolute inset-0 rounded-full border-2 border-gold opacity-0 motion-safe:animate-seal-pulse motion-safe:[animation-iteration-count:2]"
-          />
-          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-seal shadow-lg ring-[0.8cqw] ring-gold">
-            <StarIcon className="size-[42%] fill-gold" />
-          </span>
-        </span>
-
-        {/* النص التحتاني */}
-        <div className="absolute inset-x-0 top-1/2 flex flex-col items-center gap-[1.4cqw] px-[11cqw] pt-[19cqw]">
-          <span className="text-[4cqw] text-gold">{ui.occasion.wedding}</span>
-          <span className="font-display text-[6.2cqw] font-semibold text-white">{s.phone.couple}</span>
-          <span className="mt-[7cqw] flex flex-col items-center gap-[1.5cqw] text-[3.8cqw] font-semibold text-white/75">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-[6cqw]">
-              <path d="M9 11V5a2 2 0 0 1 4 0v6M13 10a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L4.5 15a1.7 1.7 0 0 1 2.9-1.8L9 15" />
-            </svg>
-            {ui.tap}
-          </span>
-        </div>
-      </div>
+        }
+      />
+      {/* النوتش */}
+      <span className="absolute inset-x-0 top-4.5 mx-auto h-5 w-[28%] rounded-full bg-ink" />
     </div>
   );
 }

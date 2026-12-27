@@ -24,8 +24,8 @@ export interface Settings {
   supportWhatsApp: string | null;
   /** روابط السوشال. اللي مش موجود ما بيطلع */
   social: Partial<Record<'instagram' | 'tiktok' | 'facebook', string>>;
-  /** الدعوة اللي بيفتحها زر "جرّب دعوة حقيقية" بصفحة الهبوط */
-  demoInvitationSlug: string;
+  /** القالب اللي بيفتحه زر "تجربة دعوة حقيقية" بصفحة الهبوط (نفس الجوال اللي بالنص) */
+  demoTemplateSlug: string;
   /** سعر تمديد صفحة الذكرى سنة */
   memoryExtensionPrice: number;
   /** تذكير صاحب الدعوة التجريبية عند هالعدد من المشاهدات */
@@ -58,7 +58,7 @@ export const SETTINGS: Settings = {
   rewardCash: 60,
   supportWhatsApp: null, // TODO(backend): من إعدادات الإدارة
   social: {}, // TODO(backend): من إعدادات الإدارة
-  demoInvitationSlug: 'sara-mohammad',
+  demoTemplateSlug: 'silk-pearls',
   memoryExtensionPrice: 10,
   trialReminderAt: 8,
   memoryWarnDays: 30,

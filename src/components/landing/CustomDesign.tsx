@@ -1,20 +1,24 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { LogoMark } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { findTemplate } from '@/lib/catalog';
 import { formatNumber } from '@/lib/format';
-import { SITE } from '@/lib/i18n';
+import { SITE, t } from '@/lib/i18n';
 import type { Settings } from '@/lib/mock';
 import type { Lang } from '@/lib/types';
 import { CheckIcon } from './icons';
 import { CustomRequestForm } from './CustomRequestForm';
 import { Reveal } from './Reveal';
+import { TemplateArt } from './TemplateArt';
+
+/** قوالب مختلفة عن اللي بأول الصفحة وآخرها */
+const EXAMPLES = ['golden-dome', 'rose-water', 'mashrabiya'];
 
 const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties;
 
 /**
  * سكشن التصميم الخاص (C1 المعتمد): شرح + سعر "يبدأ من" + أمثلة، وجنبهم فورم الطلب.
  * سطر "رد على واتساب خلال…" بيطلع بس لما تنحدد المدة بالإعدادات.
- * الأمثلة كروت دعوة مصغّرة بزخرفة CSS/SVG بس (ما في صور تنحمّل).
+ * الأمثلة أغلفة ثلاث قوالب من المعرض (EXAMPLES).
  */
 export function CustomDesign({ lang = 'ar', settings }: { lang?: Lang; settings: Settings }) {
   const s = SITE[lang].custom;
@@ -23,7 +27,7 @@ export function CustomDesign({ lang = 'ar', settings }: { lang?: Lang; settings:
   return (
     <section id="custom" aria-labelledby="custom-title" className="relative isolate scroll-mt-6 px-5 py-section md:px-[5%]">
       {/* توهج موف خفيف ورا الفورم */}
-      <span aria-hidden className="pointer-events-none absolute top-1/4 end-[8%] -z-1 size-[28rem] rounded-full bg-tint-2 blur-3xl" />
+      <span aria-hidden className="pointer-events-none absolute top-1/4 end-[8%] -z-1 size-[28rem] bg-[radial-gradient(closest-side,var(--color-tint-2),transparent)]" />
 
       <Reveal className="mx-auto grid max-w-5xl items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12">
         <div className="flex flex-col gap-5">
@@ -72,9 +76,9 @@ export function CustomDesign({ lang = 'ar', settings }: { lang?: Lang; settings:
               {s.examplesTitle}
             </span>
             <ul className="grid grid-cols-3 gap-2.5">
-              {s.examples.map((ex, i) => (
-                <li key={ex} style={delay(500 + i * 90)} className="reveal-pop">
-                  <Example index={i} label={ex} />
+              {EXAMPLES.map((slug, i) => (
+                <li key={slug} style={delay(500 + i * 90)} className="reveal-pop">
+                  <Example slug={slug} lang={lang} />
                 </li>
               ))}
             </ul>
@@ -89,57 +93,15 @@ export function CustomDesign({ lang = 'ar', settings }: { lang?: Lang; settings:
   );
 }
 
-/** كرت مثال مصغّر. الترتيب نفس SITE.custom.examples: أندلسي، صورة العرسان، خط يدوي */
-function Example({ index, label }: { index: number; label: string }) {
-  const frames: { card: string; art: ReactNode; text: string }[] = [
-    {
-      card: 'bg-linear-to-b from-teal to-teal-dark text-sand',
-      // قوس أندلسي ونجمة ثمانية
-      art: (
-        <svg aria-hidden viewBox="0 0 60 80" className="absolute inset-[10%] h-[80%] w-[80%] fill-none stroke-sand/55">
-          <path d="M6 78V32C6 16 17 5 30 3c13 2 24 13 24 29v46" strokeWidth={1.2} />
-          <path d="M11 78V34c0-12 8-21 19-24 11 3 19 12 19 24v44" strokeWidth={0.7} className="stroke-sand/30" />
-          <path d="M30 16l2.4 3.6 4.2-1-1 4.2L39 25l-3.4 2.2 1 4.2-4.2-1L30 34l-2.4-3.6-4.2 1 1-4.2L21 25l3.4-2.2-1-4.2 4.2 1z" strokeWidth={0.9} />
-        </svg>
-      ),
-      text: 'mt-auto pb-[16%] font-verse text-[15px] md:text-base',
-    },
-    {
-      card: 'bg-hero text-white',
-      // إطار صورة دائري
-      art: (
-        <span aria-hidden className="absolute inset-x-0 top-[16%] mx-auto flex aspect-square w-[52%] items-center justify-center rounded-full bg-white/10 ring-1 ring-gold/60">
-          <svg viewBox="0 0 24 24" className="size-1/2 fill-none stroke-white/70" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="9" cy="9" r="3" />
-            <circle cx="15.5" cy="9.5" r="2.6" />
-            <path d="M3.5 19a5.5 5.5 0 0 1 11 0M12.5 17.5a4.6 4.6 0 0 1 8 1.5" />
-          </svg>
-        </span>
-      ),
-      text: 'mt-auto pb-[14%] font-display text-xs font-bold md:text-[13px]',
-    },
-    {
-      card: 'bg-ivory text-plum ring-1 ring-plum/20',
-      // خط يدوي: توقيع بزخرفة
-      art: (
-        <svg aria-hidden viewBox="0 0 80 20" className="absolute inset-x-[14%] bottom-[24%] w-[72%] fill-none stroke-orange/70">
-          <path d="M2 12c10-8 18 6 28-2s16-6 22 0 14 4 26-4" strokeWidth={1.3} strokeLinecap="round" />
-        </svg>
-      ),
-      text: 'font-verse text-lg md:text-xl',
-    },
-  ];
-  const f = frames[index] ?? frames[0]!;
-
+/** غلاف قالب من تصاميمنا مع اسمه */
+function Example({ slug, lang }: { slug: string; lang: Lang }) {
+  const { art, name } = findTemplate(slug);
   return (
-    <div
-      className={cn(
-        'relative isolate flex aspect-[3/4] flex-col items-center justify-center overflow-hidden rounded-2xl p-2 text-center shadow-sm transition-[translate,box-shadow] duration-500 ease-soft motion-safe:[@media(hover:hover)]:hover:-translate-y-1.5 [@media(hover:hover)]:hover:shadow-card',
-        f.card,
-      )}
-    >
-      {f.art}
-      <span className={cn('relative leading-tight', f.text)}>{label}</span>
-    </div>
+    <figure className="flex flex-col gap-2 text-center">
+      <div className="overflow-hidden rounded-lg shadow-sm ring-1 ring-ink/10 transition-[translate,box-shadow] duration-500 ease-soft motion-safe:[@media(hover:hover)]:hover:-translate-y-1.5 [@media(hover:hover)]:hover:shadow-card">
+        <TemplateArt art={art} />
+      </div>
+      <figcaption className="text-xs font-semibold text-ink-2 md:text-[13px]">{t(name, lang)}</figcaption>
+    </figure>
   );
 }

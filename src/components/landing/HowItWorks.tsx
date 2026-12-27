@@ -20,7 +20,7 @@ export function HowItWorks({ lang = 'ar', trialViews }: { lang?: Lang; trialView
       className="relative isolate scroll-mt-6 overflow-hidden px-5 pt-12 pb-16 md:px-[5%] md:pt-24 md:pb-28 lg:pt-28 lg:pb-32"
     >
       {/* توهج موف خفيف ورا المراحل */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 -z-1 mx-auto h-90 max-w-250 rounded-full bg-tint-2 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 -z-1 mx-auto h-90 max-w-250 bg-[radial-gradient(closest-side,var(--color-tint-2),transparent)]" />
 
       <div className="mx-auto flex max-w-275 flex-col gap-10 md:gap-16 lg:gap-20">
         <SectionHeading id="how-title" title={s.title} lead={s.lead} />

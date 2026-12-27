@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui';
 import { PROGRAM_MAX } from '@/lib/draft';
+import { EXAMPLES } from '@/lib/placeholders';
 import type { L10n, ProgramItem } from '@/lib/types';
 
 const SUGGESTIONS: L10n[] = [
@@ -18,7 +19,7 @@ function later(time: string) {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
-const INPUT = 'min-h-11 min-w-0 rounded-xl border border-line-strong bg-white px-3 text-[15px] text-ink';
+const INPUT = 'min-h-11 min-w-0 rounded-xl border border-line-strong bg-white px-3 text-base text-ink placeholder:text-placeholder hover:border-plum/40 sm:text-[15px]';
 
 /** برنامج الحفل: وقت ونص لكل فقرة. الفقرة الناقصة ما بتظهر بالدعوة */
 export function ProgramField({ items, startTime, bilingual, onChange }: { items: ProgramItem[]; startTime: string; bilingual: boolean; onChange: (items: ProgramItem[]) => void }) {
@@ -37,9 +38,9 @@ export function ProgramField({ items, startTime, bilingual, onChange }: { items:
         <div key={i} className="flex items-start gap-2">
           <input type="time" aria-label={`وقت الفقرة ${i + 1}`} value={item.time} onChange={(e) => patch(i, { time: e.target.value })} className={`${INPUT} w-28 shrink-0`} />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <input aria-label={`الفقرة ${i + 1}`} value={item.label.ar} maxLength={60} onChange={(e) => patch(i, { label: { ...item.label, ar: e.target.value } })} className={INPUT} />
+            <input aria-label={`الفقرة ${i + 1}`} value={item.label.ar} maxLength={60} placeholder={EXAMPLES.program.ar} onChange={(e) => patch(i, { label: { ...item.label, ar: e.target.value } })} className={INPUT} />
             {bilingual && (
-              <input aria-label={`الفقرة ${i + 1} (English)`} dir="ltr" value={item.label.en ?? ''} maxLength={60} placeholder="English" onChange={(e) => patch(i, { label: { ...item.label, en: e.target.value } })} className={INPUT} />
+              <input aria-label={`الفقرة ${i + 1} (English)`} dir="ltr" value={item.label.en ?? ''} maxLength={60} placeholder={EXAMPLES.program.en} onChange={(e) => patch(i, { label: { ...item.label, en: e.target.value } })} className={INPUT} />
             )}
           </div>
           <button type="button" aria-label={`حذف الفقرة ${i + 1}`} onClick={() => onChange(items.filter((_, index) => index !== i))} className="grid size-11 shrink-0 place-items-center rounded-full text-ink-3 hover:bg-white hover:text-error">

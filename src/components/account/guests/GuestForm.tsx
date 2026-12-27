@@ -44,14 +44,14 @@ export function GuestForm({
   }
 
   const label = 'flex flex-col gap-1.5 text-xs font-semibold text-ink-2';
-  const input = cn(inputBase, 'border-line-strong py-2 text-sm aria-invalid:border-error');
+  const input = cn(inputBase, 'border-line-strong py-2 aria-invalid:border-error');
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-2 rounded-2xl bg-tint-2 p-3.5">
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2.5 lg:grid-cols-[130px_minmax(0,1fr)_110px_auto]">
         <label className={label}>
           {s.titleLabel}
-          <select className={input} value={title} onChange={(e) => setTitle(e.target.value)}>
+          <select className={cn(input, 'h-12')} value={title} onChange={(e) => setTitle(e.target.value)}>
             <option value="">{s.noTitle}</option>
             {GUEST_TITLES.map((o) => (
               <option key={o}>{o}</option>
@@ -65,6 +65,8 @@ export function GuestForm({
             className={input}
             value={name}
             maxLength={60}
+            autoComplete="off"
+            enterKeyHint="done"
             placeholder={s.namePlaceholder}
             aria-invalid={!!errors.name}
             aria-describedby={errors.name ? `${id}-name` : undefined}
@@ -81,6 +83,8 @@ export function GuestForm({
             type="number"
             min={1}
             inputMode="numeric"
+            placeholder="2"
+            onFocus={(e) => e.target.select()}
             className={input}
             value={seats}
             aria-invalid={!!errors.seats}
@@ -91,7 +95,7 @@ export function GuestForm({
             }}
           />
         </label>
-        <Button type="submit" size="sm" disabled={disabled || atLimit} className="h-10">
+        <Button type="submit" size="sm" disabled={disabled || atLimit} className="h-12 px-5!">
           {s.add}
         </Button>
       </div>

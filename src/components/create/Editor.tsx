@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 import { TemplateArt } from '@/components/landing/TemplateArt';
-import { Badge, Button, ButtonLink, Logo, ProgressBar, Segmented, Sheet } from '@/components/ui';
+import { Badge, Button, ButtonLink, Field, inputBase, Logo, ProgressBar, Segmented, Sheet } from '@/components/ui';
 import { useAutoSave, identityDraft, saveLabels } from './useAutoSave';
 import { uploadDraftFile } from '@/lib/actions/invitations';
 import { findTemplate, READY_TEXTS, TEMPLATES, templateShades } from '@/lib/catalog';
 import { cn } from '@/lib/cn';
 import { publishIssues, splitZoned, withPlaceholders, zonedIso, type DraftInput, type EditorStep } from '@/lib/draft';
+import { EXAMPLES, MAP_EXAMPLE } from '@/lib/placeholders';
+import { completeUrl, isHttpsUrl } from '@/lib/validate';
 import { t, UI } from '@/lib/i18n';
 import type { Invitation, Occasion } from '@/lib/types';
 import { L10nField, Range, ReadyChips, Toggle } from './fields';
@@ -24,6 +26,7 @@ const STEPS: { id: EditorStep; title: string }[] = [
   { id: 'music', title: 'الموسيقى' },
 ];
 
+/** بيظهر على غلاف المعاينة لحد ما يكتبوا اسم */
 const SAMPLE_GUEST = 'الأستاذ أحمد وعائلته';
 
 function toDraft(inv: Invitation): DraftInput {
@@ -44,11 +47,13 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
   const [view, setView] = useState<'cover' | 'inside'>('cover');
   const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
   const [asGuest, setAsGuest] = useState(true);
+  const [guestName, setGuestName] = useState('');
   const [mobilePane, setMobilePane] = useState<'form' | 'preview'>('form');
   const { saved, flush } = useAutoSave(invitation.id, invitation.revision ?? 0, draft, identityDraft);
   const [switching, setSwitching] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [mapTouched, setMapTouched] = useState(true);
   const [customOpening, setCustomOpening] = useState(() => Boolean(invitation.opening) && !READY_TEXTS.opening.some((o) => o.ar === invitation.opening?.ar));
   const set = <K extends keyof DraftInput>(key: K, value: DraftInput[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
@@ -63,12 +68,13 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
     () => ({
       invitation: withPlaceholders({ ...invitation, ...draft, shade, status: 'draft' as const }),
       view,
-      guestLine: asGuest ? SAMPLE_GUEST : null,
+      guestLine: asGuest ? guestName.trim() || SAMPLE_GUEST : null,
     }),
-    [invitation, draft, shade, view, asGuest],
+    [invitation, draft, shade, view, asGuest, guestName],
   );
 
   const issues = publishIssues(draft);
+  const past = Boolean(draft.eventAt) && Date.parse(draft.eventAt) <= Date.now();
   const complete = (id: EditorStep) => !issues.some((i) => i.step === id);
   const done = STEPS.filter((s) => complete(s.id)).length;
 
@@ -152,7 +158,7 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
                     </label>
                   );
                 })}
-                {customOpening && <L10nField label="نصكم" value={draft.opening} onChange={(v) => set('opening', v)} bilingual={bilingual} multiline maxLength={200} />}
+                {customOpening && <L10nField label="نصكم" placeholder={EXAMPLES.opening} value={draft.opening} onChange={(v) => set('opening', v)} bilingual={bilingual} multiline maxLength={200} />}
               </fieldset>
             ) : (
               <div className="flex flex-col gap-3">
@@ -195,30 +201,39 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
               onChange={(v: Occasion) => set('occasion', v)}
               options={(['wedding', 'engagement', 'katb'] as const).map((value) => ({ value, label: UI.ar.occasion[value].replace('دعوة ', '') }))}
             />
-            <L10nField label="اسم العروس" value={draft.bride} onChange={(v) => set('bride', v)} bilingual={bilingual} maxLength={40} />
-            <L10nField label="اسم العريس" value={draft.groom} onChange={(v) => set('groom', v)} bilingual={bilingual} maxLength={40} />
-            <L10nField label="سطر العائلات" value={draft.families} onChange={(v) => set('families', v)} bilingual={bilingual} optional />
+            <L10nField label="اسم العروس" placeholder={EXAMPLES.bride} value={draft.bride} onChange={(v) => set('bride', v)} bilingual={bilingual} maxLength={40} />
+            <L10nField label="اسم العريس" placeholder={EXAMPLES.groom} value={draft.groom} onChange={(v) => set('groom', v)} bilingual={bilingual} maxLength={40} />
+            <L10nField label="سطر العائلات" placeholder={EXAMPLES.families} hint="يظهر مع اسمي العروسين في الدعوة" value={draft.families} onChange={(v) => set('families', v)} bilingual={bilingual} optional />
           </>
         );
       case 'date':
         return (
           <>
             <div className="grid grid-cols-2 gap-2">
-              <label className="flex flex-col gap-1.5 text-xs font-semibold text-ink-2">
-                التاريخ
-                <input type="date" value={date} onChange={(e) => setWhen(e.target.value, time)} className="rounded-xl border border-line-strong bg-white px-3 py-3 text-[15px] text-ink" />
-              </label>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold text-ink-2">
-                الوقت
-                <input type="time" value={time} onChange={(e) => setWhen(date, e.target.value)} className="rounded-xl border border-line-strong bg-white px-3 py-3 text-[15px] text-ink" />
-              </label>
+              <Field label="التاريخ" type="date" value={date} onChange={(e) => setWhen(e.target.value, time)} error={past && 'يرجى اختيار تاريخ قادم'} />
+              <Field label="الوقت" type="time" value={time} onChange={(e) => setWhen(date, e.target.value)} />
             </div>
-            <L10nField label="القاعة" value={draft.venue} onChange={(v) => set('venue', v)} bilingual={bilingual} maxLength={60} />
-            <L10nField label="العنوان" value={draft.address} onChange={(v) => set('address', v)} bilingual={bilingual} optional />
-            <label className="flex flex-col gap-1.5 text-xs font-semibold text-ink-2">
-              رابط Google Maps
-              <input type="url" dir="ltr" value={draft.mapUrl ?? ''} onChange={(e) => set('mapUrl', e.target.value)} placeholder="https://maps.google.com/…" className="rounded-xl border border-line-strong bg-white px-3.5 py-3 text-[15px] text-ink" />
-            </label>
+            <L10nField label="القاعة" placeholder={EXAMPLES.venue} value={draft.venue} onChange={(v) => set('venue', v)} bilingual={bilingual} maxLength={60} />
+            <L10nField label="العنوان" placeholder={EXAMPLES.address} value={draft.address} onChange={(v) => set('address', v)} bilingual={bilingual} optional />
+            <Field
+              label="رابط Google Maps"
+              optional
+              type="url"
+              dir="ltr"
+              autoComplete="off"
+              value={draft.mapUrl ?? ''}
+              onChange={(e) => {
+                set('mapUrl', e.target.value);
+                setMapTouched(false);
+              }}
+              onBlur={() => {
+                if (draft.mapUrl) set('mapUrl', completeUrl(draft.mapUrl));
+                setMapTouched(true);
+              }}
+              placeholder={MAP_EXAMPLE}
+              hint="من تطبيق الخرائط: مشاركة ← نسخ الرابط"
+              error={mapTouched && draft.mapUrl && !isHttpsUrl(draft.mapUrl) && 'الرابط غير صحيح، يرجى نسخه من Google Maps'}
+            />
             <Toggle label="إظهار العد التنازلي" checked={draft.showCountdown} onChange={(v) => set('showCountdown', v)} />
             <Toggle label="إظهار زر الموقع" checked={draft.showMapButton} onChange={(v) => set('showMapButton', v)} />
             <ProgramField items={draft.program ?? []} startTime={time} bilingual={bilingual} onChange={(v) => set('program', v)} />
@@ -235,7 +250,7 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
               ] as const
             ).map(([key, label]) => (
               <div key={key} className="flex flex-col gap-2">
-                <L10nField label={label} value={draft[key]} onChange={(v) => set(key, v)} bilingual={bilingual} multiline maxLength={200} />
+                <L10nField label={label} optional placeholder={EXAMPLES[key]} value={draft[key]} onChange={(v) => set(key, v)} bilingual={bilingual} multiline maxLength={200} />
                 <ReadyChips options={READY_TEXTS[key]} onPick={(v) => set(key, v)} />
               </div>
             ))}
@@ -290,7 +305,11 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
             <Badge tone={published ? 'success' : 'warning'}>{published ? 'منشورة' : 'مسودة'}</Badge>
           </span>
           <span role="status" className="text-xs text-ink-3">
-            {saved !== 'saved' ? saveLabels[saved] : published ? 'تظهر التعديلات للضيوف فوراً' : dashboardHref ? 'محفوظة في حسابكم' : 'محفوظة على هذا الجهاز'}
+            {saved === 'error' ? (
+              <button type="button" onClick={flush} className="font-semibold text-error underline underline-offset-4">
+                {saveLabels.error}
+              </button>
+            ) : saved !== 'saved' ? saveLabels[saved] : published ? 'تظهر التعديلات للضيوف فوراً' : dashboardHref ? 'محفوظة في حسابكم' : 'محفوظة على هذا الجهاز'}
           </span>
         </div>
         <div className="flex w-48 flex-col gap-1 max-lg:hidden">
@@ -338,7 +357,7 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
               </Button>
             </div>
             <div className="flex flex-wrap items-start justify-between gap-3 border-t border-line pt-3">
-              <div role="radiogroup" aria-label="الألوان" className="flex gap-3">
+              <div role="radiogroup" aria-label="الألوان" className="grid w-full grid-cols-4 gap-x-2 gap-y-3">
                 {shades.map((s) => (
                   <button key={s.id} type="button" role="radio" aria-checked={s.id === shade.id} onClick={() => set('shadeId', s.id)} className="flex flex-col items-center gap-1 text-[11px] text-ink-3 aria-checked:font-bold aria-checked:text-plum">
                     <span className={cn('flex size-9 items-center justify-center rounded-full border', s.id === shade.id ? 'border-plum ring-2 ring-plum ring-offset-2' : 'border-line-strong')} style={{ background: s.bg }}>
@@ -435,15 +454,36 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
           </div>
           <PreviewFrame id={invitation.id} data={preview} device={device} />
           {view === 'cover' && (
-            <Segmented
-              label="اسم الضيف على الغلاف"
-              value={asGuest ? 'guest' : 'public'}
-              onChange={(v) => setAsGuest(v === 'guest')}
-              options={[
-                { value: 'guest', label: 'باسم ضيف' },
-                { value: 'public', label: 'الرابط العام' },
-              ]}
-            />
+            <div className="flex w-full flex-col items-center gap-1.5">
+              <div className="flex w-full flex-wrap items-center justify-center gap-2">
+                <Segmented
+                  label="اسم الضيف على الغلاف"
+                  value={asGuest ? 'guest' : 'public'}
+                  onChange={(v) => setAsGuest(v === 'guest')}
+                  options={[
+                    { value: 'guest', label: 'باسم ضيف' },
+                    { value: 'public', label: 'الرابط العام' },
+                  ]}
+                />
+                {asGuest && (
+                  <input
+                    aria-label="اسم الضيف للمعاينة"
+                    aria-describedby="guest-preview-hint"
+                    value={guestName}
+                    maxLength={60}
+                    autoComplete="off"
+                    placeholder={`مثلاً: ${SAMPLE_GUEST}`}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    className={cn(inputBase, 'max-w-60 border-line-strong py-2.5')}
+                  />
+                )}
+              </div>
+              {asGuest && (
+                <span id="guest-preview-hint" className="text-center text-xs text-ink-3">
+                  اسم للمعاينة فقط. تُضاف أسماء ضيوفكم وروابطهم من صفحة «أسماء الضيوف» في لوحة التحكم.
+                </span>
+              )}
+            </div>
           )}
         </div>
       </div>
