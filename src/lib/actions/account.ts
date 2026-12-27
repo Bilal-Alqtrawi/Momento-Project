@@ -2,7 +2,7 @@
 
 /** TODO(backend): PATCH/DELETE /api/me، المكافآت، التقييم، طلب التصميم الخاص */
 import { revalidatePath } from 'next/cache';
-import { mutate } from '../server/db';
+import { db, mutate } from '../server/db';
 import { findOwned } from '../server/invitations';
 import { endSession, requireUser } from '../server/session';
 import { SETTINGS } from '../server/settings';
@@ -11,11 +11,12 @@ import type { Me } from '../types';
 
 type MePatch = Partial<Pick<Me, 'name' | 'phone' | 'email'>> & { notificationPrefs?: Partial<Me['notificationPrefs']> };
 
-export async function updateMe(patch: MePatch): Promise<{ ok: true }> {
+export async function updateMe(patch: MePatch): Promise<{ ok: boolean; emailTaken?: boolean }> {
   const user = await requireUser();
   const email = patch.email?.trim().toLowerCase();
+  const { users } = await db();
+  if (email && users.some((u) => u.id !== user.id && u.email.toLowerCase() === email)) return { ok: false, emailTaken: true };
   await mutate((d) => {
-    if (email && d.users.some((u) => u.id !== user.id && u.email.toLowerCase() === email)) throw new Error('email taken');
     const me = d.users.find((u) => u.id === user.id)!;
     if (patch.name?.trim()) me.name = patch.name.trim();
     if (patch.phone !== undefined) me.phone = patch.phone.trim();

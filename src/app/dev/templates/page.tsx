@@ -26,9 +26,9 @@ export default async function DevTemplates({ searchParams }: { searchParams: Pro
   return (
     <main className="flex min-h-dvh flex-col gap-8 bg-tint px-4 py-8 md:px-10">
       {TEMPLATES.map((tpl) => (
-        <section key={tpl.slug} className="flex flex-col gap-3">
+        <section key={tpl.slug} data-slug={tpl.slug} data-art={tpl.art} className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">{t(tpl.name, 'ar')}</h2>
-          <div className="grid max-w-5xl grid-cols-3 gap-4">
+          <div className="grid max-w-5xl grid-cols-4 gap-4">
             {templateShades(tpl.slug).map((shade, i) => (
               <a key={shade.id} href={`/dev/templates?t=${tpl.slug}&s=${i}`} aria-label={shade.name} className="overflow-hidden rounded-2xl shadow-card">
                 <TemplateArt art={tpl.art} shade={shade} />

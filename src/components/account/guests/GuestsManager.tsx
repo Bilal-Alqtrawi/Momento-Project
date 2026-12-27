@@ -136,15 +136,13 @@ export function GuestsManager({
   return (
     <>
       <nav aria-label={s.crumbsLabel} className="flex gap-2 text-[13px] text-ink-3 max-lg:hidden">
-        <Link href="/account" className="hover:text-plum">
-          {ACCOUNT.ar.nav.cards}
+        <Link href="/account/guests" className="hover:text-plum">
+          {s.crumb}
         </Link>
         <span aria-hidden>‹</span>
         {/* TODO: رابط صفحة الدعوة لما تنبني */}
-        <span>{title}</span>
-        <span aria-hidden>‹</span>
         <span aria-current="page" className="font-semibold text-ink">
-          {s.crumb}
+          {title}
         </span>
       </nav>
 

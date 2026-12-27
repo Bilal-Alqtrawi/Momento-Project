@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button, inputBase } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { PHONE_EXAMPLE } from '@/lib/placeholders';
+import { isPhone, normalizePhone } from '@/lib/validate';
 import { SITE } from '@/lib/i18n';
 import { submitCustomRequest } from '@/lib/actions/account';
 
@@ -55,10 +57,8 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
   const validate = ({name,phone,date,idea}: Omit<CustomRequestInput,'files'>): Errors => {
     const e: Errors = {};
     if (!name.trim()) e.name = f.errors.required;
-    const number = normalizePhone(phone);
-    const digits = number.replace(/\D/g, '');
-    if (!digits) e.phone = f.errors.required;
-    else if (digits.length < 8 || digits.length > 15 || /[^\d\s+()-]/.test(number)) e.phone = f.errors.phone;
+    if (!phone.trim()) e.phone = f.errors.required;
+    else if (!isPhone(phone)) e.phone = f.errors.phone;
     if (!date) e.date = f.errors.required;
     else if (today && date < today) e.date = f.errors.date;
     if (!idea.trim()) e.idea = f.errors.required;
@@ -145,11 +145,11 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
           dir="ltr"
           inputMode="tel"
           autoComplete="tel"
-          placeholder="+970 5X XXX XXXX"
+          placeholder={PHONE_EXAMPLE}
           onChange={() => clear('phone')}
           aria-invalid={!!errors.phone || undefined}
           aria-describedby={errors.phone ? id('phone-err') : undefined}
-          className={cn(field('phone'), 'text-start rtl:text-right')}
+          className={field('phone')}
         />
       </Row>
 
@@ -253,11 +253,6 @@ export function CustomRequestForm({ lang, maxUploadMb }: { lang: Lang; maxUpload
       </div>
     </form>
   );
-}
-
-function normalizePhone(value: string) {
-  const localizedDigits = '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹';
-  return value.replace(/[٠-٩۰-۹]/g, (digit) => String(localizedDigits.indexOf(digit) % 10));
 }
 
 function Row({ label, htmlFor, error, errorId, wide, children }: { label: string; htmlFor: string; error?: string; errorId?: string; wide?: boolean; children: ReactNode }) {

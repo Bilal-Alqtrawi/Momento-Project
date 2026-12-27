@@ -3,6 +3,8 @@ import { DrawerHeader } from './DrawerHeader';
 import styles from './studio.module.css';
 import { useState } from 'react';
 import { field, toggle, slider } from './controls';
+import { MAP_EXAMPLE } from '@/lib/placeholders';
+import { completeUrl } from '@/lib/validate';
 import { labels, fonts, initialDesign, FRAMELESS, type Design, type Kind } from '@/lib/studio';
 import type { Invitation } from '@/lib/types';
 import { TEMPLATES, templateShades } from '@/lib/catalog';
@@ -153,7 +155,7 @@ function LocationPanel() {
       {field('address')}
       <label>
         رابط الموقع
-        <input type="url" dir="ltr" placeholder="https://" value={mapUrl ?? ''} onChange={(e) => patch({ mapUrl: e.target.value })} />
+        <input type="url" dir="ltr" placeholder={MAP_EXAMPLE} value={mapUrl ?? ''} onChange={(e) => patch({ mapUrl: e.target.value })} onBlur={() => mapUrl && patch({ mapUrl: completeUrl(mapUrl) })} />
       </label>
       {mapUrl && !mapUrl.startsWith('https://') && <p>يلزم رابط https صالح ليظهر الزر.</p>}
       <button onClick={() => add('map')}>＋ زر الموقع</button>

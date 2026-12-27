@@ -157,12 +157,18 @@ export function Review({
               value={slug}
               disabled={published}
               maxLength={40}
+              placeholder="sara-mohammad"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-invalid={slugState === 'invalid' || slugState === 'taken' || undefined}
+              aria-describedby="slug-msg"
               onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-'))}
-              className="min-w-0 flex-1 bg-white px-3 py-3 font-semibold disabled:text-ink-3"
+              className="min-w-0 flex-1 bg-white px-3 py-3 font-semibold placeholder:font-normal placeholder:text-placeholder disabled:text-ink-3"
             />
           </div>
           {!published && (
-            <span role="status" className={cn('text-[13px] font-semibold', slugState === 'ok' ? 'text-success' : slugState === 'checking' ? 'text-ink-3' : 'text-error')}>
+            <span id="slug-msg" role="status" className={cn('text-[13px] font-semibold', slugState === 'ok' ? 'text-success' : slugState === 'checking' ? 'text-ink-3' : 'text-error')}>
               {slugState === 'ok' ? 'الرابط متاح ✓' : slugState === 'checking' ? 'جارٍ التحقق…' : slugState === 'taken' ? 'الرابط محجوز' : 'حروف إنجليزية صغيرة وأرقام وشَرطة، 3 أحرف على الأقل'}
             </span>
           )}

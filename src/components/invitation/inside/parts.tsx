@@ -53,8 +53,22 @@ export function Couple({ inv, lang }: { inv: Invitation; lang: Lang }) {
 /** الفقرات المكتملة بس: المعاينة بتمرّر فقرات لسا بتنكتب */
 export const programOf = (inv: Invitation) => (inv.program ?? []).filter((item) => item.time && item.label.ar.trim());
 
-/** برنامج الحفل: الوقت، علامة القالب على الخط، والفقرة */
-export function Program({ items, lang, accent, mark }: { items: ProgramItem[]; lang: Lang; accent: string; mark: ReactNode }) {
+/** برنامج الحفل: الوقت، علامة القالب على الخط، والفقرة. rows: أسطر مفصولة بدل الخط بالنص */
+export function Program({ items, lang, accent, mark, rows = false }: { items: ProgramItem[]; lang: Lang; accent: string; mark: ReactNode; rows?: boolean }) {
+  if (rows)
+    return (
+      <ol className="w-full max-w-sm">
+        {items.map((item, i) => (
+          <li key={i} className="flex min-h-15 items-center gap-3.5 border-t border-(--lv-line) py-2 first:border-t-0">
+            <span className="shrink-0">{mark}</span>
+            <span className="grow text-start leading-snug text-balance">{t(item.label, lang)}</span>
+            <time dateTime={item.time} className="shrink-0 font-display font-semibold">
+              {formatClock(item.time)}
+            </time>
+          </li>
+        ))}
+      </ol>
+    );
   return (
     <ol className="relative w-full max-w-md">
       <span aria-hidden className="absolute inset-y-6 start-1/2 w-px opacity-50" style={{ background: accent }} />

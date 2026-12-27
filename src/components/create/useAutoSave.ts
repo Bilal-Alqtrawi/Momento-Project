@@ -10,9 +10,13 @@ export const saveLabels = {
   offline: 'بانتظار الاتصال',
   conflict: 'تعدّلت المسودة في نافذة أخرى. أعد تحميل الصفحة لمراجعتها',
 };
+/** فشل عابر بالاتصال أو الخادم: بنعيد المحاولة لحالنا بعد هالأوقات */
+const RETRY_MS = [2000, 5000, 15000];
 export function useAutoSave<T>(id: string, revision: number, value: T, serialize: (v: T) => DraftInput) {
   const [saved, setSaved] = useState<keyof typeof saveLabels>('saved');
   const pending = useRef(false);
+  const failures = useRef(0);
+  const [retryAt, setRetryAt] = useState(0);
   const recoveryKey = 'momento:unsaved:' + id;
   const current = useRef(value),
     persisted = useRef(value),
@@ -44,6 +48,7 @@ export function useAutoSave<T>(id: string, revision: number, value: T, serialize
       try {
         const result = await saveDraft(id, serialize(snapshot), version.current);
         if (result.ok && result.revision !== undefined) {
+          failures.current = 0;
           version.current = result.revision;
           persisted.current = snapshot;
           const latest = current.current === snapshot;
@@ -53,6 +58,8 @@ export function useAutoSave<T>(id: string, revision: number, value: T, serialize
         setSaved(result.conflict ? 'conflict' : 'error');
       } catch {
         setSaved(navigator.onLine ? 'error' : 'offline');
+        failures.current += 1;
+        setRetryAt(failures.current);
       } finally {
         pending.current = false;
         backup();
@@ -71,6 +78,12 @@ export function useAutoSave<T>(id: string, revision: number, value: T, serialize
     const timer = setTimeout(flush, 600);
     return () => clearTimeout(timer);
   }, [value, flush]);
+  useEffect(() => {
+    const wait = RETRY_MS[retryAt - 1];
+    if (!wait) return;
+    const timer = setTimeout(flush, wait);
+    return () => clearTimeout(timer);
+  }, [retryAt, flush]);
   useEffect(() => {
     function warn(e: BeforeUnloadEvent) {
       if (current.current !== persisted.current || pending.current) {

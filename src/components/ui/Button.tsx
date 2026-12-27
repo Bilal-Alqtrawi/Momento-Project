@@ -4,11 +4,13 @@ import { cn } from '@/lib/cn';
 import { LinkPending } from './LinkPending';
 
 export type ButtonVariant =
-  | 'primary' | 'secondary' | 'neutral' | 'dark' | 'danger' | 'ghost' | 'light' | 'outline-light' | 'warning' | 'danger-solid';
+  | 'primary' | 'soft' | 'secondary' | 'neutral' | 'dark' | 'danger' | 'ghost' | 'light' | 'outline-light' | 'warning' | 'danger-solid';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-shine text-white shadow-cta hover:brightness-110',
+  /* فعل أساسي متكرر بقائمة، بدون ما يزاحم primary */
+  soft: 'bg-rose text-plum hover:bg-plum hover:text-white',
   secondary: 'border-[1.5px] border-plum bg-white text-plum hover:bg-plum hover:text-white',
   neutral: 'border border-line-strong bg-white text-ink hover:bg-surface',
   dark: 'bg-ink text-white hover:bg-black',

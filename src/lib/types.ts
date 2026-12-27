@@ -19,7 +19,7 @@ export type InvitationStatus =
 
 export type Occasion = 'wedding' | 'engagement' | 'katb';
 
-/** درجة ألوان من الثلاث اللي بيحددها مصمم القالب */
+/** درجة ألوان من اللي بيحددها مصمم القالب */
 export interface Shade {
   id: string;
   name: string;
@@ -105,7 +105,22 @@ export type TemplateStyle = 'lux' | 'soft' | 'min';
 export type SceneKey = 'tatreez';
 
 /** المشاهد الحيّة: مرسومة بـ WebGL وبتنفتح مع الختم (components/invitation/live) */
-export type LiveKey = 'velvet' | 'candles' | 'court' | 'marble' | 'sea';
+export type LiveKey =
+  | 'velvet'
+  | 'candles'
+  | 'court'
+  | 'marble'
+  | 'sea'
+  | 'crystal'
+  | 'silk'
+  | 'mashrabiya'
+  | 'envelope'
+  | 'lanterns'
+  | 'rosewater'
+  | 'peacock'
+  | 'dome'
+  | 'arches'
+  | 'jouri';
 
 /** فقرة ببرنامج الحفل. الوقت "20:30" */
 export interface ProgramItem {
@@ -146,6 +161,9 @@ export interface InvitationCard {
   occasion: Occasion;
   bride: L10n;
   groom: L10n;
+  /** false: مسودة لسا بدون أسماء (bride وgroom نص بديل) */
+  named: boolean;
+  templateId: string;
   shade: Shade;
   eventAt: string;
   timeZone: string;

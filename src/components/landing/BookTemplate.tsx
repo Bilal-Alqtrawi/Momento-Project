@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { Button } from '@/components/ui';
+import { Button, Field } from '@/components/ui';
+import { EXAMPLES } from '@/lib/placeholders';
 import { createDraft } from '@/lib/actions/invitations';
 import { templateShades } from '@/lib/catalog';
 import { cn } from '@/lib/cn';
@@ -11,10 +12,10 @@ import { t } from '@/lib/i18n';
 import type { Settings } from '@/lib/mock';
 import type { Lang, TemplateSummary } from '@/lib/types';
 import { CloseIcon } from './icons';
-import { TemplateArt } from './TemplateArt';
+import { DemoFrame } from './DemoFrame';
 
 /**
- * نافذة معاينة القالب والحجز: الرسمة بتتلوّن بالدرجة المختارة، والزر بينشئ مسودة وبيفتح المحرر.
+ * نافذة معاينة القالب والحجز: الدعوة بتنفتح وبتتجرّب بمكانها (DemoFrame) وبتتلوّن بالدرجة المختارة، والزر بينشئ مسودة وبيفتح المحرر.
  * على الكمبيوتر عمودين بدون تمرير، وعلى الجوال الزر ثابت تحت.
  */
 export function BookTemplate({ lang, tpl, settings, onClose, closeLabel }: { lang: Lang; tpl: TemplateSummary; settings: Settings; onClose: () => void; closeLabel: string }) {
@@ -32,9 +33,17 @@ export function BookTemplate({ lang, tpl, settings, onClose, closeLabel }: { lan
     <form action={createDraft.bind(null, tpl.slug)} className="-mx-5 -mt-2 -mb-7 grid md:m-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <input type="hidden" name="shade" value={shade.id} />
 
-      <div className="flex items-center justify-center bg-tint-2 px-10 pt-4 pb-6 md:rounded-s-[26px] md:p-8">
-        <div className="w-full max-w-44 overflow-hidden rounded-xl shadow-card ring-1 ring-ink/10 md:max-w-72">
-          <TemplateArt art={tpl.art} shade={shade} live names={names} />
+      <div className="flex items-center justify-center bg-tint-2 px-10 pt-4 pb-3 md:rounded-s-[26px] md:px-8 md:pt-7 md:pb-3">
+        <div className="w-full max-w-64 md:max-w-72">
+          <DemoFrame
+            slug={tpl.slug}
+            shadeId={shade.id}
+            names={names}
+            background={shade.bg}
+            title={ar ? `تجربة قالب ${t(tpl.name, lang)}` : `Try the ${t(tpl.name, lang)} template`}
+            replayLabel={ar ? 'إعادة العرض من الغلاف' : 'Replay from the cover'}
+            onEscape={onClose}
+          />
         </div>
       </div>
 
@@ -54,16 +63,15 @@ export function BookTemplate({ lang, tpl, settings, onClose, closeLabel }: { lan
             <p className="text-sm font-semibold">{ar ? 'اكتبوا اسميكم لرؤية ختمكم' : 'Type your names to see your seal'}</p>
             <div className="grid grid-cols-2 gap-2">
               {(['bride', 'groom'] as const).map((key) => (
-                <input
+                <Field
                   key={key}
+                  label={key === 'bride' ? (ar ? 'اسم العروس' : 'Bride') : ar ? 'اسم العريس' : 'Groom'}
                   name={key}
                   value={names[key]}
                   maxLength={24}
                   autoComplete="off"
-                  aria-label={key === 'bride' ? (ar ? 'اسم العروس' : 'Bride') : ar ? 'اسم العريس' : 'Groom'}
-                  placeholder={key === 'bride' ? (ar ? 'اسم العروس' : 'Bride') : ar ? 'اسم العريس' : 'Groom'}
+                  placeholder={EXAMPLES[key][lang]}
                   onChange={(e) => setNames((n) => ({ ...n, [key]: e.target.value }))}
-                  className="min-h-11 w-full rounded-xl border border-line-strong bg-white px-3 text-base focus:border-plum"
                 />
               ))}
             </div>
@@ -77,13 +85,13 @@ export function BookTemplate({ lang, tpl, settings, onClose, closeLabel }: { lan
           <legend className="mb-2.5 text-sm font-semibold">
             {ar ? 'الألوان' : 'Colours'}: <span className="font-normal text-ink-2">{shade.name}</span>
           </legend>
-          <div className="flex gap-3">
+          <div className="grid w-fit grid-cols-4 gap-3 lg:grid-cols-8 lg:gap-2">
             {shades.map((s) => (
               <label
                 key={s.id}
                 title={s.name}
                 className={cn(
-                  'flex size-11 cursor-pointer items-center justify-center rounded-full border transition-[box-shadow,transform] duration-200 hover:scale-105 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-orange',
+                  'flex size-11 cursor-pointer lg:size-9 items-center justify-center rounded-full border transition-[box-shadow,transform] duration-200 hover:scale-105 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-orange',
                   shade.id === s.id ? 'border-plum ring-2 ring-plum ring-offset-2' : 'border-line-strong',
                 )}
                 style={{ background: s.bg }}

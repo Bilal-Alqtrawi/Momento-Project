@@ -49,6 +49,8 @@ export function toCard(inv: InvitationRecord): InvitationCard {
     occasion: inv.occasion,
     bride: inv.bride.ar ? inv.bride : { ar: 'العروس' },
     groom: inv.groom.ar ? inv.groom : { ar: 'العريس' },
+    named: Boolean(inv.bride.ar || inv.groom.ar),
+    templateId: inv.templateId,
     shade: inv.shade,
     // المسودة ممكن تكون بدون تاريخ لسا
     eventAt: inv.eventAt,

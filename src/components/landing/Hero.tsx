@@ -13,7 +13,7 @@ import { SiteHeader } from './SiteHeader';
  * والأزرار وأول الجوالات يبيّنوا بأول شاشة على أي لابتوب.
  * الجوالات بتطلع لبرّا الخلفية الموف، والمسافة اللي بتاخدها محسوبة بالـ spacer تحت.
  */
-export function Hero({ lang = 'ar', trialViews, demoHref, account }: { lang?: Lang; trialViews: number; demoHref: string; account?: AccountType }) {
+export function Hero({ lang = 'ar', demoHref, account }: { lang?: Lang; demoHref: string; account?: AccountType }) {
   const s = SITE[lang].hero;
 
   return (
@@ -41,25 +41,8 @@ export function Hero({ lang = 'ar', trialViews, demoHref, account }: { lang?: La
               </span>
             </h1>
 
-            <ul
-              aria-label={s.occasionsLabel}
-              className="flex items-center gap-3 text-sm font-semibold text-white/95 md:text-base"
-            >
-              {s.occasions.map((o, i) => (
-                <li
-                  key={o}
-                  className="flex items-center gap-3 motion-safe:animate-hero-pop"
-                  style={{ animationDelay: `${1100 + i * 160}ms` }}
-                >
-                  {i > 0 && <span aria-hidden className="size-1 rounded-full bg-orange" />}
-                  {o}
-                </li>
-              ))}
-            </ul>
-
             <p className="max-w-150 text-[15px] leading-[1.8] text-pretty text-white/80 motion-safe:animate-rise motion-safe:[animation-delay:180ms] md:text-lead">
-              <span className="md:hidden">{s.leadShort}</span>
-              <span className="hidden md:inline">{s.lead}</span>
+              {s.lead}
             </p>
 
             <div className="mt-2 flex w-full flex-col items-center gap-3 motion-safe:animate-rise motion-safe:[animation-delay:240ms] md:mt-1 md:w-auto md:flex-row md:flex-wrap md:justify-center">
@@ -76,16 +59,6 @@ export function Hero({ lang = 'ar', trialViews, demoHref, account }: { lang?: La
                 {s.tryReal}
               </Link>
             </div>
-
-            <p className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-white/65 motion-safe:animate-rise motion-safe:[animation-delay:300ms] md:text-sm">
-              <span className="md:hidden">{s.noteShort(trialViews)}</span>
-              {s.note.map((part, i) => (
-                <span key={part} className="hidden items-center gap-2.5 md:inline-flex">
-                  {i > 0 && <span aria-hidden className="size-1 rounded-full bg-white/35" />}
-                  {part}
-                </span>
-              ))}
-            </p>
 
             <HeroPhoneMobile className="lg:hidden" href={demoHref} label={s.tryReal} />
           </div>

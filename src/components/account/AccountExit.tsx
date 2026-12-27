@@ -76,7 +76,7 @@ export function AccountExit({ publishedTitles }: { publishedTitles: string[] }) 
         <p className="text-[13px] leading-7 text-ink-2">{S.deleteNote}</p>
         <form onSubmit={remove} className="flex flex-col gap-3 rounded-2xl bg-error-bg p-4">
           <b className="text-sm text-error">{S.deleteWarning(publishedTitles)}</b>
-          <Field label={S.confirmLabel} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" />
+          <Field label={S.confirmLabel} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" placeholder={S.confirmPlaceholder} />
           <div className="flex flex-wrap gap-2.5">
             <Button type="submit" variant="danger-solid" disabled={!confirmed || busy}>
               {S.deleteConfirm}

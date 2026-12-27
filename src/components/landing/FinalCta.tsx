@@ -29,7 +29,7 @@ export function FinalCta({ lang }: { lang: Lang }) {
             <LogoMark sparkle={false} className="w-[26rem]" />
           </span>
         </span>
-        <span aria-hidden className="pointer-events-none absolute end-[18%] top-1/2 -z-1 size-72 -translate-y-1/2 rounded-full bg-white/80 blur-3xl" />
+        <span aria-hidden className="pointer-events-none absolute end-[18%] top-1/2 -z-1 size-72 -translate-y-1/2 bg-[radial-gradient(closest-side,white,transparent)]" />
 
         <div className="flex flex-col items-center gap-3 text-center md:items-start md:text-start">
           <h2 id="final-cta-title" style={delay(0)} className="reveal-up text-section font-bold text-balance text-plum-deep">
@@ -48,15 +48,15 @@ export function FinalCta({ lang }: { lang: Lang }) {
 
         {/* القالبين: بينفتحوا مع النزول، وبيتباعدوا شوي عند المرور */}
         <div aria-hidden dir="ltr" className="group/cards relative mx-auto h-52 w-full max-w-80 sm:h-60 md:h-64">
-          <span className="absolute inset-x-[15%] bottom-[4%] h-6 rounded-[50%] bg-plum/10 blur-xl" />
-          <div className="absolute end-[12%] top-[9%] w-[46%] transition-[translate] duration-500 ease-soft motion-safe:[@media(hover:hover)]:group-hover/cards:translate-x-2 motion-safe:[@media(hover:hover)]:group-hover/cards:-translate-y-1">
+          <span className="absolute inset-x-[15%] bottom-[4%] h-6 bg-[radial-gradient(closest-side,rgb(130_3_85/0.16),transparent)]" />
+          <div className="absolute end-[14%] top-[5%] w-[40%] transition-[translate] duration-500 ease-soft motion-safe:[@media(hover:hover)]:group-hover/cards:translate-x-2 motion-safe:[@media(hover:hover)]:group-hover/cards:-translate-y-1">
             <div style={fan(9)} className="scroll-fan overflow-hidden rounded-lg shadow-card ring-1 ring-plum/10">
-              <TemplateArt art="pure" />
+              <TemplateArt art="envelope" />
             </div>
           </div>
-          <div className="absolute start-[14%] bottom-[10%] w-[46%] transition-[translate] duration-500 ease-soft motion-safe:[@media(hover:hover)]:group-hover/cards:-translate-x-2 motion-safe:[@media(hover:hover)]:group-hover/cards:-translate-y-1">
+          <div className="absolute start-[16%] bottom-[6%] w-[40%] transition-[translate] duration-500 ease-soft motion-safe:[@media(hover:hover)]:group-hover/cards:-translate-x-2 motion-safe:[@media(hover:hover)]:group-hover/cards:-translate-y-1">
             <div style={fan(-8)} className="scroll-fan overflow-hidden rounded-lg shadow-device ring-1 ring-plum/15">
-              <TemplateArt art="royal" />
+              <TemplateArt art="velvet" />
             </div>
           </div>
         </div>

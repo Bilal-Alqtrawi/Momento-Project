@@ -69,7 +69,16 @@ export async function writeText(key: string, value: string): Promise<void> {
   const file = path.join(DATA_DIR, key);
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(`${file}.tmp`, value);
-  renameSync(`${file}.tmp`, file);
+  // ويندوز بيرفض الاستبدال إذا برنامج ثاني فاتح الملف بنفس اللحظة
+  for (let attempt = 1; ; attempt++) {
+    try {
+      renameSync(`${file}.tmp`, file);
+      return;
+    } catch (error) {
+      if (attempt === 5 || !['EPERM', 'EBUSY', 'EACCES'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 40));
+    }
+  }
 }
 
 /** وقت آخر تعديل للملف المحلي (للكاش). مع Redis ما في كاش */

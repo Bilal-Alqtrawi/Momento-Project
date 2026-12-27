@@ -1,3 +1,4 @@
+import { EXAMPLES } from '@/lib/placeholders';
 import { labels } from '@/lib/studio';
 import { useActions, useEditor } from './store';
 export const fields = ['bride', 'groom', 'families', 'opening', 'closing', 'venue', 'address'] as const;
@@ -37,6 +38,7 @@ export function TextField({ name }: { name: Field }) {
       <input
         dir="auto"
         maxLength={300}
+        placeholder={EXAMPLES[name][lang]}
         value={value?.[lang] ?? ''}
         onChange={(e) => patch({ [name]: { ar: '', ...value, [lang]: e.target.value } })}
       />

@@ -50,6 +50,7 @@ export const Emblem = memo(function Emblem({
   day,
   mode = 'gold',
   only,
+  still = false,
   className,
 }: {
   bride: string;
@@ -58,6 +59,8 @@ export const Emblem = memo(function Emblem({
   mode?: 'gold' | 'carved' | 'pour';
   /** طبقة وحدة من الختم */
   only?: EmblemPart;
+  /** بدون لمعة متحركة: للكروت والمعاينات الثابتة (نص عدد العناصر) */
+  still?: boolean;
   className?: string;
 }) {
   const uid = useId().replace(/[^\w-]/g, '');
@@ -92,11 +95,15 @@ export const Emblem = memo(function Emblem({
         {mode !== 'carved' && <Lines shape={shape} stroke={gold} fill={gold} draw={mode === 'pour'} only={only} />}
       </svg>
       {/* لمعة الذهب: بتلحق الإصبع أو ميلان الجوال (--glint-x/y)، وبتمشي لحالها إذا ما في حركة */}
-      <span className="emblem-glint absolute inset-0">
-        <svg viewBox="-112 -112 224 224" className={box}>
-          <Lines shape={shape} stroke="var(--em-light)" fill="var(--em-light)" only={only} />
-        </svg>
-      </span>
+      {!still && (
+        <span className="emblem-glint absolute inset-0">
+          <span className="absolute inset-0">
+            <svg viewBox="-112 -112 224 224" className={box}>
+              <Lines shape={shape} stroke="var(--em-light)" fill="var(--em-light)" only={only} />
+            </svg>
+          </span>
+        </span>
+      )}
     </span>
   );
 });

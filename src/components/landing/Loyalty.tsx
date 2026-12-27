@@ -25,7 +25,7 @@ export function Loyalty({ lang = 'ar', settings }: { lang?: Lang; settings: Sett
   return (
     <section id="loyalty" aria-labelledby="loyalty-title" className="scroll-mt-6 px-4 py-section md:px-[5%]">
       <div className="relative isolate mx-auto flex max-w-5xl flex-col gap-8 overflow-hidden rounded-[28px] bg-tint p-[clamp(1.5rem,0.75rem+3vw,3.5rem)] md:gap-10 md:rounded-[36px]">
-        <span aria-hidden className="absolute -end-32 -top-32 -z-1 size-96 rounded-full bg-white/70 blur-3xl" />
+        <span aria-hidden className="absolute -end-32 -top-32 -z-1 size-96 bg-[radial-gradient(closest-side,rgb(255_255_255/0.8),transparent)]" />
 
         <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
           {/* النص */}

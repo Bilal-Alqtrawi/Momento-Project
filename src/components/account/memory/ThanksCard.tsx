@@ -35,6 +35,7 @@ export function ThanksCard({ invitationId, initial }: { invitationId: string; in
       </h2>
       <textarea
         rows={4}
+        placeholder={S.thanksPlaceholder}
         value={text}
         onChange={(e) => {
           setText(e.target.value);

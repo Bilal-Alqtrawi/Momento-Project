@@ -40,6 +40,7 @@
   --color-ink: #141014;
   --color-ink-2: #4a424a;
   --color-ink-3: #6b636b; /* أفتح لون مسموح للنص على الأبيض */
+  --color-placeholder: #7a727a; /* مثال الحقل: أفتح من القيمة المكتوبة، ولسا 4.5:1 على الأبيض */
   --color-line: rgb(20 16 20 / 0.08);
   --color-line-strong: rgb(20 16 20 / 0.16);
   --color-surface: #f4eef2;
@@ -77,9 +78,9 @@
   --text-lead--line-height: 1.8;
 
   /* مسافات الهيرو المرنة (بتصغر على الشاشات القصيرة) */
-  --spacing-hero-top: clamp(2.5rem, 7vh, 5rem);
+  --spacing-hero-top: clamp(1.5rem, 4.5vh, 4rem);
   --spacing-hero-gap: clamp(1rem, 2.4vh, 1.5rem);
-  --spacing-hero-phones: clamp(2.5rem, 6vh, 4rem);
+  --spacing-hero-phones: clamp(2.25rem, 5vh, 3.5rem);
   /* المسافة فوق وتحت سكاشن صفحة الهبوط */
   --spacing-section: clamp(2.75rem, 1.75rem + 3.5vw, 5rem);
 
@@ -414,6 +415,16 @@
   }
 }
 
+/* سكشن مؤجّل لحد ما يقرب من الشاشة (Deferred.tsx) */
+@utility defer-render {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--defer-phone);
+
+  @variant md {
+    contain-intrinsic-block-size: auto var(--defer-desktop);
+  }
+}
+
 @utility section-scroll-reveal {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) and (animation-range: entry 0% cover 24%) {
@@ -520,29 +531,6 @@
   }
   to {
     transform: rotate(25deg);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
-    .faq-item {
-      interpolate-size: allow-keywords;
-    }
-
-    .faq-item::details-content {
-      block-size: 0;
-      overflow: clip;
-      opacity: 0;
-      transition:
-        block-size 280ms var(--ease-soft),
-        opacity 220ms var(--ease-soft),
-        content-visibility 280ms allow-discrete;
-    }
-
-    .faq-item[open]::details-content {
-      block-size: auto;
-      opacity: 1;
-    }
   }
 }
 
@@ -790,27 +778,64 @@ html:has(.board-indicator) {
 }
 
 /* نقش العمر (components/invitation/emblem) */
+/*
+  مؤشر الماوس من هوية Momento لكل الموقع (public/brand/cursor، بيتولّد بـ npm run cursors).
+  مؤشر نظام عادي مش عنصر بيلحق الماوس: بدون JavaScript وبدون أي تأخير، ومربعات النص بتضل بمؤشر الكتابة.
+*/
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --cur-default: url('/brand/cursor/default.png') 4 3, auto;
+    --cur-pointer: url('/brand/cursor/pointer.png') 4 3, pointer;
+    --cur-grab: url('/brand/cursor/grab.png') 40 28, grab;
+    --cur-grabbing: url('/brand/cursor/grabbing.png') 40 28, grabbing;
+    cursor: var(--cur-default);
+  }
+  @supports (cursor: image-set(url('/a.png') 1x) 0 0, auto) {
+    :root {
+      --cur-default: image-set(url('/brand/cursor/default.png') 1x, url('/brand/cursor/default@2x.png') 2x) 4 3, auto;
+      --cur-pointer: image-set(url('/brand/cursor/pointer.png') 1x, url('/brand/cursor/pointer@2x.png') 2x) 4 3, pointer;
+      --cur-grab: image-set(url('/brand/cursor/grab.png') 1x, url('/brand/cursor/grab@2x.png') 2x) 40 28, grab;
+      --cur-grabbing: image-set(url('/brand/cursor/grabbing.png') 1x, url('/brand/cursor/grabbing@2x.png') 2x) 40 28, grabbing;
+    }
+  }
+  :where(a[href], button, summary, select, label:has(input), [role='button'], input:is([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'])),
+  .cursor-pointer {
+    cursor: var(--cur-pointer);
+  }
+  .cursor-grab {
+    cursor: var(--cur-grab);
+  }
+  .cursor-grab:active,
+  [data-dragging] :is(*, button) {
+    cursor: var(--cur-grabbing);
+  }
+  :where(button, input, select, textarea):disabled {
+    cursor: var(--cur-default);
+  }
+}
+
 .emblem-door {
   background: radial-gradient(ellipse at 50% 28%, var(--em-sheen), var(--em-door) 62%, var(--em-shadow) 130%);
 }
+/*
+  اللمعة: قناع دائري ثابت بيتحرك (transform)، والنقش جوّاه بيتحرك بالعكس فبيضل مكانه.
+  هيك كلها على كرت الشاشة. ما تحرّكوا متغير أو mask-position هون: بيعيد حساب النقش كله كل إطار.
+*/
 .emblem-glint {
-  mask-image: radial-gradient(circle at var(--glint-x, 50%) var(--glint-y, 30%), black, transparent 38%);
+  mask-image: radial-gradient(circle, black, transparent 38%);
+  transform: translate(calc(var(--glint-x, 50%) - 50%), calc(var(--glint-y, 30%) - 50%));
 }
-@property --glint-x {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 50%;
-}
-@property --glint-y {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 30%;
+.emblem-glint > span {
+  transform: translate(calc(50% - var(--glint-x, 50%)), calc(50% - var(--glint-y, 30%)));
 }
 @media (prefers-reduced-motion: no-preference) {
   .emblem-glint {
     animation: emblem-glint 6s ease-in-out infinite alternate;
   }
-  [data-glint='live'] .emblem-glint {
+  .emblem-glint > span {
+    animation: emblem-glint-back 6s ease-in-out infinite alternate;
+  }
+  [data-glint='live'] :is(.emblem-glint, .emblem-glint > span) {
     animation: none;
   }
   .emblem-draw {
@@ -823,12 +848,18 @@ html:has(.board-indicator) {
 }
 @keyframes emblem-glint {
   from {
-    --glint-x: 5%;
-    --glint-y: 10%;
+    transform: translate(-45%, -40%);
   }
   to {
-    --glint-x: 95%;
-    --glint-y: 90%;
+    transform: translate(45%, 40%);
+  }
+}
+@keyframes emblem-glint-back {
+  from {
+    transform: translate(45%, 40%);
+  }
+  to {
+    transform: translate(-45%, -40%);
   }
 }
 @keyframes emblem-draw {
@@ -901,6 +932,47 @@ html:has(.board-indicator) {
   background: radial-gradient(circle, #fff6dc 0 42%, #ffd89a 66%, #ff9f6b 100%);
   box-shadow: 0 0 60px 12px rgb(255 190 120 / 0.55);
 }
+/* إطار داخلي رفيع: ورق الظرف */
+.live-inlay::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--lv-gold);
+  pointer-events: none;
+}
+/* كرت المشربية: زوايا مقصوصة وخط ذهبي داخلي، بثلاث طبقات بنفس القصّة لأن القص بيقطع الحدود */
+.live-cut {
+  isolation: isolate;
+  border: 0;
+  background: var(--lv-solid);
+}
+.live-cut,
+.live-cut::before,
+.live-cut::after {
+  clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px), calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
+}
+.live-cut::before,
+.live-cut::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 7px;
+  background: var(--lv-gold);
+}
+.live-cut::after {
+  inset: 8px;
+  background: var(--lv-solid);
+}
+.live-gem {
+  clip-path: polygon(50% 0, 100% 24%, 100% 76%, 50% 100%, 0 76%, 0 24%);
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.06) 50%, rgb(255 255 255 / 0.17) 50%);
+}
+.live-octagon {
+  clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
+}
+.live-stamp {
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.22));
+}
 .live-fade-up {
   mask-image: linear-gradient(black 80%, transparent);
 }
@@ -937,9 +1009,6 @@ html:has(.board-indicator) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .live-gild {
-    animation: live-gild 8s ease-in-out infinite alternate;
-  }
   .live-sway {
     transform-origin: 50% -20%;
     animation: live-sway 6s ease-in-out infinite alternate;
@@ -967,11 +1036,6 @@ html:has(.board-indicator) {
   .veil-leave {
     opacity: 0;
     transition: opacity 0.8s 1.05s;
-  }
-}
-@keyframes live-gild {
-  to {
-    background-position: 100% 0;
   }
 }
 @keyframes live-sway {

@@ -11,7 +11,15 @@ const UNIFORMS = ['R', 'T', 'O', 'M', 'A', 'B', 'C', 'D'] as const;
 const MAX_PIXELS = 900_000;
 /** 30 إطار بالثانية بتكفي وبتوفّر بطارية */
 const FRAME_MS = 30;
+const MIN_QUALITY = 0.4;
 
+/** جهاز محدود (معالج أو ذاكرة، أو توفير بيانات): بنبدأ بدقة وإطارات أقل بدل ما نستنى يبطّئ */
+function isModest() {
+  const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  return (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 || Boolean(nav.connection?.saveData);
+}
+
+/** ترجمة الـ shader بتبدأ هون وبتكمّل بالخلفية (link)، عشان الصفحة ما تعلّق */
 function setup(canvas: HTMLCanvasElement, art: LiveKey) {
   const gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'low-power' });
   if (!gl) return null;
@@ -28,6 +36,13 @@ function setup(canvas: HTMLCanvasElement, art: LiveKey) {
   }
   gl.bindAttribLocation(program, 0, 'a');
   gl.linkProgram(program);
+  return { gl, program, parallel: gl.getExtension('KHR_parallel_shader_compile') };
+}
+
+type Compiling = NonNullable<ReturnType<typeof setup>>;
+
+/** null: الـ shader ما اشتغل على هالجهاز */
+function link({ gl, program }: Compiling) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -56,8 +71,9 @@ export function LiveScene({ art, shade, open, instant = false, className }: { ar
   useEffect(() => {
     const cv = canvas.current;
     if (!cv) return;
-    let scene = setup(cv, art);
-    if (!scene) {
+    let compiling = setup(cv, art);
+    let scene: ReturnType<typeof link> = null;
+    if (!compiling) {
       setFailed(true);
       return;
     }
@@ -71,9 +87,13 @@ export function LiveScene({ art, shade, open, instant = false, className }: { ar
     let visible = true;
     let mouse = 0;
     // إذا الجهاز بطيء بننزّل دقة المشهد لحاله
-    let quality = 1;
+    const modest = isModest();
+    const frameMs = modest ? 45 : FRAME_MS;
+    let quality = modest ? 0.65 : 1;
     let pace = 16;
     let adjustedAt = 0;
+    // لسا بطيء بأقل دقة: المشهد بيثبت، وبيتحرك بس وقت الفتح
+    let frozen = false;
 
     function draw(time: number) {
       if (!scene || !cv) return;
@@ -98,19 +118,33 @@ export function LiveScene({ art, shade, open, instant = false, className }: { ar
 
     function loop(now: number) {
       frame = requestAnimationFrame(loop);
+      if (!scene) {
+        if (!compiling || (compiling.parallel && !compiling.gl.getProgramParameter(compiling.program, compiling.parallel.COMPLETION_STATUS_KHR))) return;
+        scene = link(compiling);
+        compiling = null;
+        if (!scene) {
+          cancelAnimationFrame(frame);
+          setFailed(true);
+          return;
+        }
+        previous = adjustedAt = now;
+      }
       const gap = now - previous;
       previous = now;
       // فراغ طويل = الصفحة كانت بالخلفية، مش بطء
       if (gap < 250) pace += (gap - pace) * 0.15;
-      if (now - adjustedAt > 500 && pace > 30 && quality > 0.4) {
-        quality = Math.max(0.4, quality * 0.75);
-        adjustedAt = now;
-        pace = 25;
+      if (now - adjustedAt > 500 && pace > 30) {
+        if (quality > MIN_QUALITY) {
+          quality = Math.max(MIN_QUALITY, quality * 0.75);
+          adjustedAt = now;
+          pace = 25;
+        } else if (now - adjustedAt > 1500 && pace > 45) frozen = true;
       }
-      if (!visible || now - last < FRAME_MS) return;
+      if (!visible || now - last < frameMs) return;
       last = now;
 
       const { open: isOpen, instant: jump } = state.current;
+      const before = progress;
       if (!isOpen) {
         startedAt = 0;
         progress = rest;
@@ -119,19 +153,22 @@ export function LiveScene({ art, shade, open, instant = false, className }: { ar
         startedAt ||= now;
         progress = rest + (1 - rest) * ease(Math.min(1, (now - startedAt) / ms));
       }
-      if (calm.matches) {
-        if (state.current.dirty) draw(12);
+      if (calm.matches || frozen) {
+        if (state.current.dirty || progress !== before) draw(12);
         state.current.dirty = false;
       } else draw(((now / 1000) % 2000) + 5);
+      // نافذة المعاينة بتستنى أول رسمة (DemoStage)
+      if (cv && !('drawn' in cv.dataset)) cv.dataset.drawn = '';
     }
 
     const onMove = (e: PointerEvent) => (mouse = e.clientX / window.innerWidth - 0.5);
     const onLost = (e: Event) => {
       e.preventDefault();
       scene = null;
+      compiling = null;
     };
     const onRestored = () => {
-      scene = setup(cv, art);
+      compiling = setup(cv, art);
       state.current.dirty = true;
     };
     const resized = new ResizeObserver(() => (state.current.dirty = true));
@@ -155,7 +192,7 @@ export function LiveScene({ art, shade, open, instant = false, className }: { ar
 
   return (
     <span aria-hidden className={cn('pointer-events-none absolute inset-0 block overflow-hidden bg-cover bg-center', className)} style={failed ? { backgroundImage: `url(${posterOf(shade)})` } : { background: shade.bg }}>
-      {!failed && <canvas ref={canvas} className="block size-full" />}
+      {!failed && <canvas ref={canvas} data-scene className="block size-full" />}
     </span>
   );
 }

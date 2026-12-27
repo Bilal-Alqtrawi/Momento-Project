@@ -14,6 +14,7 @@ import { Decor } from '../live/Decor';
 import { LiveNames } from '../live/LiveNames';
 import { LiveScene } from '../live/LiveScene';
 import { Mark, octagram } from '../live/marks';
+import { DayPiece, hasDayPiece } from './LiveDay';
 import { CalendarButton, MadeWith, MapLink, Program, programOf, Reveal } from './parts';
 
 /** حافة كرت المخمل: غرز فلاحية ذهبية */
@@ -41,6 +42,21 @@ function StitchedEdge() {
   );
 }
 
+/** شكل الكرت وخانات العدّاد والبرنامج لكل مشهد. اللي مش مذكور بياخد الشكل العادي */
+const FRAMES: Partial<Record<LiveKey, { card?: string; unit?: string; rows?: boolean }>> = {
+  marble: { card: 'rounded-3xl outline outline-offset-[-8px] outline-(--lv-gold)' },
+  crystal: { card: 'rounded-2xl border-t-[3px] border-t-(--lv-gold)', unit: 'live-gem aspect-[.9] justify-center' },
+  silk: { card: 'rounded-[2.75rem] pt-10 pb-10', unit: 'aspect-square justify-center rounded-full bg-(--lv-box) ring-1 ring-(--lv-line)', rows: true },
+  mashrabiya: { card: 'live-cut', unit: 'live-octagon aspect-square justify-center bg-(--dock-on) text-(--dock-ink)', rows: true },
+  envelope: { card: 'live-inlay rounded-sm pt-10 pb-10', unit: 'justify-center border-s border-(--lv-line) py-2 first:border-s-0', rows: true },
+  lanterns: { card: 'rounded-t-[1.75rem] rounded-b-[5.5rem] pb-12' },
+  rosewater: { card: 'rounded-ss-[3.5rem] rounded-se-2xl rounded-ee-[3.5rem] rounded-es-2xl', unit: 'aspect-square justify-center rounded-full bg-(--lv-box) ring-1 ring-(--lv-line)' },
+  peacock: { card: 'rounded-t-[5.5rem] rounded-b-3xl pt-12', unit: 'live-gem aspect-[.9] justify-center', rows: true },
+  dome: { card: 'rounded-2xl outline outline-offset-[-8px] outline-(--lv-gold)', unit: 'live-octagon aspect-square justify-center bg-(--dock-on) text-(--dock-ink)' },
+  arches: { card: 'rounded-t-[10rem] rounded-b-lg pt-20', unit: 'justify-center rounded-t-full rounded-b-md bg-(--lv-box) pt-8 pb-3 ring-1 ring-(--lv-line)', rows: true },
+  jouri: { card: 'rounded-[2.25rem]', unit: 'aspect-square justify-center rounded-full bg-(--lv-box) ring-1 ring-(--lv-line)' },
+};
+
 function Card({ art, id, arched, animate, children }: { art: LiveKey; id?: string; arched?: boolean; animate: boolean; children: ReactNode }) {
   return (
     <Reveal
@@ -48,8 +64,7 @@ function Card({ art, id, arched, animate, children }: { art: LiveKey; id?: strin
       animate={animate}
       className={cn(
         'flex scroll-mt-16 flex-col items-center gap-2.5 border border-(--lv-line) bg-(--lv-card) px-5 py-8 shadow-card md:px-8',
-        art === 'court' && arched ? 'rounded-t-[9.5rem] rounded-b-3xl pt-16' : 'rounded-3xl',
-        art === 'marble' && 'outline outline-offset-[-8px] outline-(--lv-gold)',
+        art === 'court' && arched ? 'rounded-t-[9.5rem] rounded-b-3xl pt-16' : (FRAMES[art]?.card ?? 'rounded-3xl'),
       )}
     >
       {art === 'velvet' && <StitchedEdge />}
@@ -65,6 +80,7 @@ const WEEK: Record<Lang, { start: number; days: string[] }> = {
 
 /** يوم المناسبة، ولكل مشهد طريقته */
 function DayArt({ art, inv, lang, day }: { art: LiveKey; inv: Invitation; lang: Lang; day: string }) {
+  if (hasDayPiece(art)) return <DayPiece art={art} day={day} />;
   const big = <span className={cn('font-display text-9xl leading-none font-bold', isDark(inv.shade) ? 'live-gild' : 'live-inked')}>{day}</span>;
 
   if (art === 'velvet') {
@@ -128,7 +144,7 @@ function DayArt({ art, inv, lang, day }: { art: LiveKey; inv: Invitation; lang: 
 }
 
 /** شريط التنقّل: القسم اللي الضيف واقف عنده بيتلوّن */
-function Dock({ items, label, style }: { items: { id: string; label: string }[]; label: string; style: CSSProperties }) {
+function Dock({ items, label }: { items: { id: string; label: string }[]; label: string }) {
   const [current, setCurrent] = useState('');
   const ids = items.map((item) => item.id).join(' ');
 
@@ -149,7 +165,7 @@ function Dock({ items, label, style }: { items: { id: string; label: string }[];
   }, [ids]);
 
   return (
-    <nav aria-label={label} className="live-dock fixed inset-x-0 bottom-4 z-20 mx-auto flex w-max max-w-full gap-0.5 rounded-full border border-(--lv-line) bg-(--lv-solid) p-1.5 shadow-card" style={style}>
+    <nav aria-label={label} className="live-dock fixed inset-x-0 bottom-4 z-20 mx-auto flex w-max max-w-full gap-0.5 rounded-full border border-(--lv-line) bg-(--lv-solid) p-1.5 shadow-card">
       {items.map((item) => (
         <button
           key={item.id}
@@ -179,7 +195,8 @@ export function LiveInside({ inv, lang, animate, closed = false, skipped = false
   const program = programOf(inv);
   const heading = cn('text-2xl leading-relaxed font-bold text-balance', live.font);
   const names: [string, string] = [t(inv.bride, lang), t(inv.groom, lang)];
-  const vars = liveVars(s);
+  const frame = FRAMES[art];
+  const vars = { ...liveVars(s), '--dock-on': s.btnBg, '--dock-ink': s.btnFg } as CSSProperties;
 
   return (
     <div className={cn('relative isolate text-center', closed ? 'h-dvh overflow-hidden' : 'min-h-dvh')} style={{ ...vars, background: s.bg, color: s.main }}>
@@ -245,7 +262,7 @@ export function LiveInside({ inv, lang, animate, closed = false, skipped = false
                 [left ? pad2(left.hours) : '–', ui.hours],
                 [left ? pad2(left.minutes) : '–', ui.minutes],
               ].map(([value, label]) => (
-                <span key={label} className="flex flex-col rounded-2xl bg-(--lv-box) pt-3 pb-2 text-xs">
+                <span key={label} className={cn('flex flex-col text-xs', frame?.unit ?? 'rounded-2xl bg-(--lv-box) pt-3 pb-2')}>
                   <b className="font-display text-2xl tabular-nums">{value}</b>
                   {label}
                 </span>
@@ -257,7 +274,7 @@ export function LiveInside({ inv, lang, animate, closed = false, skipped = false
         {program.length > 0 && (
           <Card art={art} id="live-program" animate={animate}>
             <h2 className={heading}>{ui.program}</h2>
-            <Program items={program} lang={lang} accent={s.accent} mark={<Mark art={art} className="w-8" />} />
+            <Program items={program} lang={lang} accent={s.accent} mark={<Mark art={art} className="w-8" />} rows={frame?.rows} />
           </Card>
         )}
 
@@ -281,7 +298,7 @@ export function LiveInside({ inv, lang, animate, closed = false, skipped = false
         )}
 
         <Card art={art} animate={animate}>
-          <Emblem bride={inv.bride.ar} groom={inv.groom.ar} day={emblemDay(inv.eventAt, inv.timeZone)} className="w-28" />
+          <Emblem bride={inv.bride.ar} groom={inv.groom.ar} day={emblemDay(inv.eventAt, inv.timeZone)} still className="w-28" />
           {inv.closing && <p className={heading}>{t(inv.closing, lang)}</p>}
           <MadeWith inv={inv} lang={lang} />
         </Card>
@@ -290,7 +307,6 @@ export function LiveInside({ inv, lang, animate, closed = false, skipped = false
       {!closed && (
         <Dock
           label={ui.sections}
-          style={{ '--dock-on': s.btnBg, '--dock-ink': s.btnFg } as CSSProperties}
           items={[...(date ? [{ id: 'live-date', label: ui.sectionDate }] : []), ...(program.length ? [{ id: 'live-program', label: ui.sectionProgram }] : []), { id: 'live-place', label: ui.sectionPlace }]}
         />
       )}

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { CustomDesign } from '@/components/landing/CustomDesign';
+import { Deferred } from '@/components/landing/Deferred';
+import { DeferredWarmup } from '@/components/landing/DeferredWarmup';
 import { Faq } from '@/components/landing/Faq';
 import { FinalCta } from '@/components/landing/FinalCta';
 import { Hero } from '@/components/landing/Hero';
@@ -12,6 +14,21 @@ import { SiteFooter } from '@/components/landing/SiteFooter';
 import { Templates } from '@/components/landing/Templates';
 import { getApprovedReviews, getFeaturedTemplates, getSession, getSettings } from '@/lib/mock';
 import type { Lang } from '@/lib/types';
+
+/** ارتفاع كل سكشن [جوال، كمبيوتر] */
+const TALL = {
+  HowItWorks: [626, 660],
+  Templates: [958, 1133],
+  NamedInvite: [1084, 785],
+  Pricing: [1294, 827],
+  CustomDesign: [1501, 798],
+  Loyalty: [1227, 879],
+  // ما بيطلع إلا لما يكون في تقييمات معتمدة كفاية
+  Reviews: [0, 0],
+  Faq: [734, 854],
+  FinalCta: [486, 410],
+  SiteFooter: [568, 327],
+} satisfies Record<string, [number, number]>;
 
 type Props = { searchParams: Promise<{ lang?: string }> };
 
@@ -33,18 +50,39 @@ export default async function LandingPage({ searchParams }: Props) {
         {lang === 'ar' ? 'انتقل للمحتوى' : 'Skip to content'}
       </a>
       <main>
-        <Hero lang={lang} trialViews={settings.trialViews} demoHref={`/i/${settings.demoInvitationSlug}`} account={me?.type} />
-        <HowItWorks lang={lang} trialViews={settings.trialViews} />
-        <Templates lang={lang} templates={templates} settings={settings} />
-        <NamedInvite lang={lang} includedNames={settings.includedNames} />
-        <Pricing lang={lang} settings={settings} />
-        <CustomDesign lang={lang} settings={settings} />
-        <Loyalty lang={lang} settings={settings} />
-        <Reviews lang={lang} reviews={reviews} />
-        <Faq lang={lang} settings={settings} />
-        <FinalCta lang={lang} />
+        <Hero lang={lang} demoHref={`/templates/${settings.demoTemplateSlug}/demo`} account={me?.type} />
+        <Deferred tall={TALL.HowItWorks}>
+          <HowItWorks lang={lang} trialViews={settings.trialViews} />
+        </Deferred>
+        <Deferred tall={TALL.Templates}>
+          <Templates lang={lang} templates={templates} settings={settings} />
+        </Deferred>
+        <Deferred tall={TALL.NamedInvite}>
+          <NamedInvite lang={lang} includedNames={settings.includedNames} />
+        </Deferred>
+        <Deferred tall={TALL.Pricing}>
+          <Pricing lang={lang} settings={settings} />
+        </Deferred>
+        <Deferred tall={TALL.CustomDesign}>
+          <CustomDesign lang={lang} settings={settings} />
+        </Deferred>
+        <Deferred tall={TALL.Loyalty}>
+          <Loyalty lang={lang} settings={settings} />
+        </Deferred>
+        <Deferred tall={TALL.Reviews}>
+          <Reviews lang={lang} reviews={reviews} />
+        </Deferred>
+        <Deferred tall={TALL.Faq}>
+          <Faq lang={lang} settings={settings} />
+        </Deferred>
+        <Deferred tall={TALL.FinalCta}>
+          <FinalCta lang={lang} />
+        </Deferred>
       </main>
-      <SiteFooter lang={lang} settings={settings} />
+      <Deferred tall={TALL.SiteFooter}>
+        <SiteFooter lang={lang} settings={settings} />
+      </Deferred>
+      <DeferredWarmup />
     </div>
   );
 }

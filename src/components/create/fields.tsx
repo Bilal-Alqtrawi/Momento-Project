@@ -1,8 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Field, inputBase } from '@/components/ui';
-import { cn } from '@/lib/cn';
+import { Field, TextArea } from '@/components/ui';
 import type { L10n } from '@/lib/types';
 
 /** حقل بلغتين: الإنجليزي بيظهر بس إذا الدعوة عربي + English */
@@ -13,6 +12,8 @@ export function L10nField({
   bilingual,
   multiline,
   optional,
+  placeholder,
+  hint,
   maxLength = 120,
 }: {
   label: string;
@@ -21,26 +22,32 @@ export function L10nField({
   bilingual: boolean;
   multiline?: boolean;
   optional?: boolean;
+  /** مثال لكل لغة (EXAMPLES) */
+  placeholder?: L10n;
+  hint?: string;
   maxLength?: number;
 }) {
   const set = (lang: 'ar' | 'en', text: string) => onChange({ ar: value?.ar ?? '', en: value?.en, [lang]: text });
   const input = (lang: 'ar' | 'en', title: string) =>
     multiline ? (
-      <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-semibold text-ink-2">{title}</span>
-        <textarea
-          rows={2}
-          dir={lang === 'en' ? 'ltr' : 'rtl'}
-          maxLength={maxLength}
-          value={value?.[lang] ?? ''}
-          onChange={(e) => set(lang, e.target.value)}
-          className={cn(inputBase, 'resize-y border-line-strong')}
-        />
-      </label>
+      <TextArea
+        label={title}
+        optional={optional && lang === 'ar'}
+        hint={lang === 'ar' ? hint : undefined}
+        placeholder={placeholder?.[lang]}
+        rows={2}
+        dir={lang === 'en' ? 'ltr' : 'rtl'}
+        maxLength={maxLength}
+        value={value?.[lang] ?? ''}
+        onChange={(e) => set(lang, e.target.value)}
+      />
     ) : (
       <Field
         label={title}
         optional={optional && lang === 'ar'}
+        hint={lang === 'ar' ? hint : undefined}
+        placeholder={placeholder?.[lang]}
+        autoComplete="off"
         dir={lang === 'en' ? 'ltr' : 'rtl'}
         maxLength={maxLength}
         value={value?.[lang] ?? ''}

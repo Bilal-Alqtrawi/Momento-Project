@@ -40,7 +40,7 @@ export function Pricing({ lang = 'ar', settings }: { lang?: Lang; settings: Sett
       {/* توهج أبيض خفيف ورا الكروت */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-1/2 -z-1 mx-auto h-96 max-w-3xl rounded-full bg-white/70 blur-3xl"
+        className="pointer-events-none absolute inset-x-0 top-1/2 -z-1 mx-auto h-96 max-w-3xl bg-[radial-gradient(closest-side,rgb(255_255_255/0.8),transparent)]"
       />
 
       <div className="mx-auto flex max-w-5xl flex-col gap-7 md:gap-10">

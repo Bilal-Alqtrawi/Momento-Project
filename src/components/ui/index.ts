@@ -1,6 +1,6 @@
 export { Button, ButtonLink, type ButtonVariant, type ButtonSize } from './Button';
 export { Badge } from './Badge';
-export { Field, inputBase } from './Field';
+export { Field, TextArea, inputBase } from './Field';
 export { Segmented, type SegmentedOption } from './Segmented';
 export { Sheet } from './Sheet';
 export { Logo } from './Logo';

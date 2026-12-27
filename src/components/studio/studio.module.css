@@ -132,6 +132,10 @@
   accent-color: var(--brand);
   font-weight: 400;
 }
+.root input::placeholder {
+  color: var(--color-placeholder);
+  opacity: 1;
+}
 .root input[type='range'] {
   padding: 0;
   height: 16px;

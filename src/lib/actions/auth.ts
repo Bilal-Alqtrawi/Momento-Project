@@ -9,12 +9,12 @@ import type { UserRecord } from '../server/model';
 import { checkPassword, hashPassword } from '../server/password';
 import { endSession, startSession } from '../server/session';
 import { SETTINGS } from '../server/settings';
+import { isEmail, isPhone, normalizePhone } from '../validate';
 
 export interface AuthState {
   errors: Partial<Record<'name' | 'email' | 'phone' | 'password' | 'terms' | 'form', string>>;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const text = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
 const byEmail = async (email: string) => (await db()).users.find((u) => u.email.toLowerCase() === email.toLowerCase());
 
@@ -43,15 +43,15 @@ async function createUser(input: Pick<UserRecord, 'name' | 'email' | 'phone' | '
 export async function signUp(_state: AuthState, form: FormData): Promise<AuthState> {
   const name = text(form, 'name');
   const email = text(form, 'email').toLowerCase();
-  const phone = text(form, 'phone');
+  const phone = normalizePhone(text(form, 'phone'));
   const password = String(form.get('password') ?? '');
   const type = form.get('type') === 'organizer' ? 'organizer' : 'customer';
   const errors: AuthState['errors'] = {};
 
   if (name.length < 2) errors.name = 'يرجى إدخال الاسم';
-  if (!EMAIL.test(email)) errors.email = 'يرجى إدخال بريد إلكتروني صحيح';
+  if (!isEmail(email)) errors.email = 'يرجى إدخال بريد إلكتروني صحيح';
   else if (await byEmail(email)) errors.email = 'هذا البريد مسجّل مسبقاً، يمكنكم تسجيل الدخول';
-  if (!/^\+?[\d\s-]{9,17}$/.test(phone)) errors.phone = 'يرجى إدخال رقم واتساب صحيح';
+  if (!isPhone(phone)) errors.phone = 'يرجى إدخال رقم واتساب صحيح';
   if (password.length < 8) errors.password = 'يجب ألا تقل كلمة المرور عن 8 أحرف';
   if (!form.get('terms')) errors.terms = 'تلزم الموافقة على الشروط للمتابعة';
   if (Object.keys(errors).length) return { errors };
@@ -67,8 +67,14 @@ export async function signUp(_state: AuthState, form: FormData): Promise<AuthSta
 }
 
 export async function signIn(_state: AuthState, form: FormData): Promise<AuthState> {
-  const user = await byEmail(text(form, 'email'));
+  const email = text(form, 'email');
   const password = String(form.get('password') ?? '');
+  const errors: AuthState['errors'] = {};
+  if (!isEmail(email)) errors.email = 'يرجى إدخال بريد إلكتروني صحيح';
+  if (!password) errors.password = 'يرجى إدخال كلمة المرور';
+  if (Object.keys(errors).length) return { errors };
+
+  const user = await byEmail(email);
   if (!user?.passwordHash || !checkPassword(password, user.passwordHash)) {
     return { errors: { form: 'البريد الإلكتروني أو كلمة المرور غير صحيحة' } };
   }
@@ -84,7 +90,7 @@ export async function signInWithProvider(_state: AuthState, form: FormData): Pro
   const provider = form.get('provider') === 'apple' ? 'apple' : 'google';
   const email = text(form, 'email').toLowerCase();
   const name = text(form, 'name');
-  if (!EMAIL.test(email)) return { errors: { email: 'يرجى إدخال بريد إلكتروني صحيح' } };
+  if (!isEmail(email)) return { errors: { email: 'يرجى إدخال بريد إلكتروني صحيح' } };
 
   let user = await byEmail(email);
   // حساب بكلمة مرور ما بينفتح من المحاكاة

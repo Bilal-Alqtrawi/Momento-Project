@@ -7,8 +7,7 @@ import { useFormStatus } from 'react-dom';
 import { TemplatePreview } from '@/components/landing/TemplatePreview';
 import { EyeIcon, StarIcon } from '@/components/landing/icons';
 import { homeHref } from '@/components/landing/nav';
-import { TemplateArt } from '@/components/landing/TemplateArt';
-import { ART_BACKDROPS } from '@/components/landing/backdrops';
+import { COVER_ACTION, TemplateCover } from '@/components/landing/TemplateCover';
 import { Button, Sheet, Tabs } from '@/components/ui';
 import { createDraft } from '@/lib/actions/invitations';
 import { cn } from '@/lib/cn';
@@ -21,7 +20,7 @@ const S = ACCOUNT.ar.gallery;
 type OccasionFilter = 'all' | Occasion;
 type StyleFilter = 'all' | TemplateStyle;
 const OCCASIONS: OccasionFilter[] = ['all', 'wedding', 'engagement', 'katb'];
-const STYLES: StyleFilter[] = ['all', 'lux', 'soft', 'min'];
+const STYLES: StyleFilter[] = ['all', 'lux', 'soft'];
 
 /** نص البحث بيطابق الاسم والوصف بالعربي والإنجليزي */
 function searchText(tpl: TemplateSummary) {
@@ -151,49 +150,41 @@ export function AccountGallery({ templates, settings }: { templates: TemplateSum
   );
 }
 
+const CHIP = 'absolute top-3 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1 text-xs font-semibold text-plum';
+
 const TemplateCard = memo(function TemplateCard({ tpl, onPreview }: { tpl: TemplateSummary; onPreview: (tpl: TemplateSummary) => void }) {
   const name = t(tpl.name, 'ar');
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white motion-safe:transition-[translate,box-shadow,border-color] motion-safe:duration-300 motion-safe:ease-soft hover:border-plum/25 hover:shadow-card motion-safe:hover:-translate-y-1">
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-label={S.previewOf(name)}
-        onClick={() => onPreview(tpl)}
-        className={cn('relative grid cursor-pointer place-items-center bg-linear-to-br px-10 py-8', ART_BACKDROPS[tpl.art])}
-      >
-        <span className="absolute top-3 start-3 rounded-full bg-white/85 px-2.5 py-1 text-xs font-semibold text-plum backdrop-blur-sm">
-          {S.styles[tpl.style]}
-        </span>
-        <span className="w-full max-w-52 overflow-hidden rounded-lg shadow-lg ring-1 ring-ink/10 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-soft motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:scale-[1.03]">
-          <TemplateArt art={tpl.art} />
-        </span>
-      </button>
-
-      <div className="flex flex-1 flex-col gap-4 p-4 sm:p-5">
-        <div className="min-w-0">
-          <h3 className="font-display text-lg font-bold text-ink">{name}</h3>
-          <p className="mt-0.5 text-sm text-ink-3">{t(tpl.tagline, 'ar')}</p>
-        </div>
-        <div className="mt-auto grid grid-cols-2 gap-2">
-          <Button variant="neutral" size="sm" onClick={() => onPreview(tpl)} icon={<EyeIcon className="size-4" />} aria-haspopup="dialog">
+    <TemplateCover
+      tpl={tpl}
+      lang="ar"
+      previewLabel={S.previewOf(name)}
+      onPreview={() => onPreview(tpl)}
+      className="cursor-pointer hover:shadow-phone motion-safe:hover:-translate-y-1"
+      chips={
+        <>
+          <span className={cn(CHIP, 'start-3')}>{S.styles[tpl.style]}</span>
+          <span aria-hidden className={cn(CHIP, 'end-3 transition-colors group-hover:bg-plum group-hover:text-white')}>
+            <EyeIcon className="size-4" />
             {S.preview}
-          </Button>
-          <form action={createDraft.bind(null, tpl.slug)} className="contents">
-            <UseButton name={name} />
-          </form>
-        </div>
-      </div>
-    </article>
+          </span>
+        </>
+      }
+      action={
+        <form action={createDraft.bind(null, tpl.slug)} className="relative z-2 shrink-0">
+          <UseButton name={name} />
+        </form>
+      }
+    />
   );
 });
 
 function UseButton({ name }: { name: string }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size="sm" disabled={pending} aria-label={S.useOf(name)}>
+    <button type="submit" disabled={pending} aria-label={S.useOf(name)} className={cn(COVER_ACTION, 'cursor-pointer hover:opacity-85 disabled:opacity-60')}>
       {pending ? S.using : S.use}
-    </Button>
+    </button>
   );
 }
 
@@ -202,7 +193,7 @@ function CustomCard({ price }: { price: string }) {
   return (
     <Link
       href={homeHref('ar', 'custom')}
-      className="group flex h-full items-center gap-4 rounded-3xl border-2 border-dashed border-plum/30 bg-tint-2/60 p-4 transition hover:border-plum/60 hover:bg-tint-2 sm:min-h-80 sm:flex-col sm:justify-center sm:gap-3 sm:p-8 sm:text-center"
+      className="group flex h-full items-center gap-4 rounded-2xl border-2 border-dashed border-plum/30 bg-tint-2/60 p-4 transition hover:border-plum/60 hover:bg-tint-2 sm:min-h-80 sm:flex-col sm:justify-center sm:gap-3 sm:p-8 sm:text-center"
     >
       <span className="grid size-12 shrink-0 place-items-center rounded-full bg-shine text-white shadow-cta motion-safe:transition-transform motion-safe:group-hover:scale-105 sm:size-16">
         <StarIcon className="size-6 sm:size-7" />

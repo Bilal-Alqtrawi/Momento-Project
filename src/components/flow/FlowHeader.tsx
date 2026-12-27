@@ -37,7 +37,7 @@ export function FlowSteps({ step, compact, className }: { step: number; compact?
 /** هيدر رحلة إنشاء الدعوة: الشعار + الخطوات + إجراء (رجوع…) */
 export function FlowHeader({ step, action }: { step?: number; action?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-line bg-white/90 px-4 py-3.5 backdrop-blur-md md:px-[4%]">
+    <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-line bg-white/97 px-4 py-3.5 md:px-[4%]">
       <Link href="/" className="rounded-lg transition-opacity hover:opacity-80">
         <Logo height={44} />
       </Link>

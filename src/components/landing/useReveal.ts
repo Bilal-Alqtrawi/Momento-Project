@@ -18,8 +18,10 @@ export function useReveal<T extends HTMLElement>(threshold = 0.25) {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.85) return;
+    // القياس جوا سكشن مؤجّل (Deferred) بيجبر المتصفح يحسبه، فبنقيس السكشن نفسه أول
+    const line = window.innerHeight * 0.85;
+    const deferred = el.closest('[data-deferred]');
+    if (!(deferred && deferred.getBoundingClientRect().top >= line) && el.getBoundingClientRect().top < line) return;
 
     setState('hidden');
     const io = new IntersectionObserver(

@@ -58,6 +58,7 @@ export function Layers() {
                   النص
                   <input
                     maxLength={300}
+                    placeholder={lang === 'ar' ? 'اكتبوا النص هنا' : 'Type your text here'}
                     value={sel.text[lang] ?? ''}
                     onChange={(e) => style({ text: { ...sel.text, [lang]: e.target.value } })}
                   />
@@ -66,7 +67,7 @@ export function Layers() {
           {sel.kind === 'button' && (
             <label>
               الرابط
-              <input dir="ltr" placeholder="https://" value={sel.url ?? ''} onChange={(e) => style({ url: e.target.value })} />
+              <input dir="ltr" placeholder="https://example.com" value={sel.url ?? ''} onChange={(e) => style({ url: e.target.value })} />
             </label>
           )}
           <div className="flex gap-2">

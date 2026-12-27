@@ -136,7 +136,7 @@ export function Cover(props: CoverProps) {
         <button
           type="button"
           onClick={onSkip}
-          className="absolute end-6 top-6 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur md:end-10 md:top-8"
+          className="absolute end-6 top-6 rounded-full border border-white/30 bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white md:end-10 md:top-8"
         >
           {ui.skip}
         </button>
