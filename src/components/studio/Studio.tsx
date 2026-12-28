@@ -33,8 +33,7 @@ export function Studio({ initial, credit }: { initial: Invitation; credit: numbe
   );
 }
 function Preview() {
-  const inv = useEditor((s) => s.inv),
-    guestLine = useEditor((s) => (s.named ? s.guest : null));
+  const inv = useEditor((s) => s.inv);
   const { setPreview } = useActions();
 
   return (
@@ -45,7 +44,7 @@ function Preview() {
       >
         × العودة للمحرّر
       </button>
-      <InvitationExperience inv={inv} guestLine={guestLine} preview />
+      <InvitationExperience inv={inv} guestLine={null} preview />
     </>
   );
 }

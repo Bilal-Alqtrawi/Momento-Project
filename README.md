@@ -49,7 +49,7 @@ git push -u origin main
 - **المشاهد الحيّة** (`components/invitation/live`): ستارة المخمل (`velvet-curtain`)، درب الشموع (`candle-path`)، بوابة البيت الشامي (`levantine-gate`)، رخام وذهب (`marble-gold`)، غروب البحر (`sea-sunset`)، ستارة الكريستال (`crystal-curtain`)، حرير ولؤلؤ (`silk-pearls`)، المشربية (`mashrabiya`)، الظرف المختوم (`sealed-envelope`)، فوانيس السماء (`sky-lanterns`)، ماء الورد (`rose-water`)، الطاووس (`peacock`)، القبة الذهبية (`golden-dome`)، الرواق الحجري (`stone-arcade`)، الجوري (`jouri-rose`). كل مشهد shader بـ `shaders.ts` والألوان من الدرجة.
   - المشهد واحد للغلاف والدعوة، وباين من الغلاف بدون تغبيش. الجودة بتنزل لحالها على الأجهزة الضعيفة، ومع "تقليل الحركة" بيرسم لقطة ثابتة، وبدون WebGL بتطلع الصورة.
   - كروت المعرض بتعرض الغلاف المسكّر: صورة `public/templates/covers/<shade.id>.webp` (640×960) وفوقها الختم (`LiveSeal`) وزر الفتح. و`public/templates/<shade.id>.webp` المشهد مفتوح، للأجهزة بدون WebGL. إذا تغيّر مشهد أو درجة لازم تتجدد الصورتين. كل قالب إله 8 درجات: 3 أساسية بـ `lib/catalog.ts` و5 بـ `lib/shades.ts`.
-  - نافذة المعاينة (`DemoFrame`) بتعرض تجربة الضيف الحقيقية بـ iframe من `/templates/:slug/demo`، على دعوة تجريبية من `lib/samples.ts`. بتنفتح لحالها بعد 3 ثواني وبتتمرر وبتعيد (`useAutoTour`)، وأول لمسة بتوقفها. زر "تجربة دعوة حقيقية" بيفتح نفس الصفحة، بنفس العرض التلقائي، للقالب `demoTemplateSlug` بالإعدادات.
+  - نافذة المعاينة (`DemoFrame`) بتعرض تجربة الضيف الحقيقية بـ iframe من `/templates/:slug/demo`، على دعوة تجريبية من `lib/samples.ts`. بتنفتح لحالها بعد 5 ثواني وبتتمرر وبتعيد (`useAutoTour`)، وأول لمسة بتوقفها. "معاينة كاملة" لدعوة العميل (`/preview/:id?full=1`، `PreviewTour`) ورابط الضيف (`GuestTour`) بيستنوا ضغطة الغلاف، ومعها بتبلّش الموسيقى والتمرير (`waitForTap`). زر "تجربة دعوة حقيقية" بيفتح نفس الصفحة، بنفس العرض التلقائي، للقالب `demoTemplateSlug` بالإعدادات.
   - كرت القالب (`landing/TemplateCover`) واحد لصفحة الهبوط ومعرض الحساب: الغلاف بطول الكرت، وأسفله بيذوب بلون القالب.
   - سلايدر صفحة الهبوط (`TemplatesCarousel`): سحب بالماوس مع زخم، لمس، أسهم وشريط تنقّل. السحب بمؤشر الشعار.
 - **الأداء والمؤشر:**
@@ -57,11 +57,11 @@ git push -u origin main
   - سكاشن الهبوط تحت أول شاشة ملفوفة بـ `Deferred`: بتنحسب بعد أول رسم (`DeferredWarmup`)، وارتفاعاتها التقريبية بـ `TALL` في `src/app/page.tsx`. أي قياس جواها (`getBoundingClientRect`) وقت التحميل بيلغي الفايدة.
   - نافذة المعاينة بتعرض صورة أول لقطة (`public/templates/previews`، من `npm run cards`) لحد ما ترسم الدعوة الحيّة (`DEMO_PAINTED`).
   - الأسئلة الشائعة بتتحرك بـ `transform` (`FaqRows`)، مش بالارتفاع.
-  - مؤشر الماوس للموقع كله مؤشر نظام من علامة الشعار (`public/brand/cursor`، `npm run cursors`، والقواعد بـ `globals.css`)، بدون JavaScript.
   - الحركات المتكررة `transform` و`opacity` بس. ممنوع تحريك متغير CSS موروث أو `mask-position` أو `background-position`، و`backdrop-blur` فوق مشهد متحرك.
   - `LiveScene` بيبدأ بجودة أقل على الأجهزة المحدودة، وبيثبت المشهد إذا ضل بطيء.
   - جوالات صفحة الهبوط (`PhoneCover`) صورها بـ `public/templates/phone` (540×1124)، لأربع قوالب بس.
-  - القوالب التجريبية القديمة (ملكي، أبيض نقي، ليل، ورد، عقد قران، ختم الشمع) بـ `RETIRED_TEMPLATES`: مش معروضة، وباقية بس للدعوات القديمة.
+  - القوالب المعتمدة 18 بـ `TEMPLATES`. "ابدأ من الصفر" بيستخدم `BLANK_TEMPLATE`، وهو كمان بديل أي قالب محذوف.
+  - مصغّرات الدعوات (`CardCover`) غلاف الدعوة نفسها: قالبها ودرجتها وأسماؤها. الكرت الكبير بستايل المعرض: `InvitationCard` ببطاقاتي و`InvitationCover` بصفحة الضيوف (`COVER_CARD` و`FadingCover` مشتركين).
 - **الطرحة** (`lace-veil`، `components/invitation/veil`): دانتيل بيتولّد من حروف الاسمين، وبيرتفع مع الضغطة.
 - **برنامج الحفل** (اختياري): `ProgramField` بقسم "الموعد والمكان"، وبيظهر بكل القوالب. الحد `PROGRAM_MAX` بـ `lib/draft.ts`.
 - **صفحة الضيف** (`/i/:slug` و `/i/:slug/:guest`):

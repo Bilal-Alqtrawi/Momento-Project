@@ -32,10 +32,14 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
   const [phase, setPhase] = useState<Phase>(inv.memory ? 'open' : 'cover');
   const [lang, setLang] = useState<Lang>('ar');
   const [muted, setMuted] = useState(Boolean(inv.memory));
+  // المتصفح منع الصوت لأن الغلاف انفتح بدون ضغطة من الضيف
+  const [blocked, setBlocked] = useState(false);
   const [calOpen, setCalOpen] = useState(false);
   const [bodyDelay, setBodyDelay] = useState(0);
   const [skipped, setSkipped] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
+  const musicButton = useRef<HTMLButtonElement>(null);
+  const silent = muted || blocked;
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const ui = UI[lang];
   const dir = lang === 'en' ? 'ltr' : 'rtl';
@@ -55,10 +59,23 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
 
   const startMusic = useCallback(() => {
     if (!inv.music || muted) return;
-    audio.current?.play().catch(() => {
-      /* المتصفح رفض التشغيل — الضيف بيقدر يشغّلها من الزر */
-    });
+    audio.current?.play().then(
+      () => setBlocked(false),
+      (e: DOMException) => {
+        if (e.name === 'NotAllowedError') setBlocked(true);
+      },
+    );
   }, [inv.music, muted]);
+
+  // أول ضغطة بأي مكان بتشغّلها. زر الموسيقى إله منطقه
+  useEffect(() => {
+    if (!blocked || muted) return;
+    const resume = (e: Event) => {
+      if (!musicButton.current?.contains(e.target as Node)) startMusic();
+    };
+    window.addEventListener('click', resume);
+    return () => window.removeEventListener('click', resume);
+  }, [blocked, muted, startMusic]);
 
   const open = () => {
     if (phase !== 'cover') return;
@@ -80,8 +97,9 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
   };
 
   const toggleMute = () => {
-    const next = !muted;
+    const next = !silent;
     setMuted(next);
+    setBlocked(false);
     if (!audio.current) return;
     if (next) audio.current.pause();
     else audio.current.play().catch(() => {});
@@ -120,19 +138,21 @@ export function InvitationExperience({ inv, guestLine, preview = false }: { inv:
       )}
       {inv.music && phase !== 'cover' && (
         <button
+          ref={musicButton}
+          data-keep-tour
           type="button"
           onClick={toggleMute}
-          aria-pressed={muted}
-          aria-label={muted ? ui.unmuteLabel : ui.muteLabel}
+          aria-pressed={silent}
+          aria-label={silent ? ui.unmuteLabel : ui.muteLabel}
           className={cn(
             'fixed end-5 top-5 z-40 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-ink/60 px-3 py-1.5 text-xs font-semibold text-white md:end-10 md:top-8',
           )}
         >
           <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M11 5 6 9H3v6h3l5 4V5z" />
-            <path d={muted ? 'M22 9l-6 6M16 9l6 6' : 'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'} />
+            <path d={silent ? 'M22 9l-6 6M16 9l6 6' : 'M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13'} />
           </svg>
-          {muted ? ui.musicOff : ui.musicOn}
+          {silent ? ui.musicOff : ui.musicOn}
         </button>
       )}
       {inv.music && <audio ref={audio} src={inv.music.src} loop preload="none" />}

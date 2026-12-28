@@ -12,7 +12,7 @@ import { SectionHeading } from './SectionHeading';
 
 /** الكرتين بنفس المقاس والحشوة. الرفعة عند المرور بس للماوس، وبالـ translate (ما بتعيد تخطيط الصفحة) */
 const CARD =
-  'relative isolate flex w-full flex-col gap-5 overflow-hidden rounded-3xl p-6 md:p-7 transition-[translate,box-shadow] duration-500 ease-soft motion-safe:[@media(hover:hover)]:hover:-translate-y-1';
+  'relative isolate flex w-full flex-col gap-5 overflow-hidden rounded-3xl p-6 md:p-7 transition-[translate] duration-500 ease-soft motion-safe:[@media(hover:hover)]:hover:-translate-y-1';
 
 const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties;
 

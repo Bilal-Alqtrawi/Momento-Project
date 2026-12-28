@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { isLite } from './lite';
 
 /**
  * حالة ظهور العنصر على الشاشة، للحركات اللي بتشتغل مع النزول بالصفحة.
  *  - 'idle': قبل ما يشتغل الـ JS (أو إذا ما اشتغل)، المحتوى ظاهر عادي.
  *  - 'hidden': العنصر لسا تحت الشاشة، مخفي ومستني.
  *  - 'shown': وصل للشاشة، الحركة بتشتغل مرة وحدة بس.
- * إذا العنصر ظاهر أصلاً لما الصفحة تفتح، أو الجهاز طالب تقليل الحركة، بيضل ظاهر بدون حركة.
+ * إذا العنصر ظاهر أصلاً لما الصفحة تفتح، أو الجهاز طالب تقليل الحركة أو ضعيف (lite.ts)، بيضل ظاهر بدون حركة.
  * استعملوا القيمة كـ data-reveal على الأب، والأبناء بـ group-data-[reveal=hidden]:...
  */
 export function useReveal<T extends HTMLElement>(threshold = 0.25) {
@@ -17,7 +18,7 @@ export function useReveal<T extends HTMLElement>(threshold = 0.25) {
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (isLite() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // القياس جوا سكشن مؤجّل (Deferred) بيجبر المتصفح يحسبه، فبنقيس السكشن نفسه أول
     const line = window.innerHeight * 0.85;
     const deferred = el.closest('[data-deferred]');

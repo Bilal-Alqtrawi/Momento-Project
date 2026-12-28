@@ -300,7 +300,7 @@ const Slide = memo(function Slide({
       onFocus={(e) => {
         if (e.currentTarget.matches(':focus-visible')) onFocus(index);
       }}
-      className={current ? 'shadow-phone' : '[&>button]:cursor-(--cur-grab)'}
+      className={current ? 'shadow-phone' : '[&>button]:cursor-grab'}
       action={
         <span aria-hidden className={cn(COVER_ACTION, 'px-4 transition-opacity duration-300', !current && 'opacity-0')}>
           <EyeIcon className="size-4" />

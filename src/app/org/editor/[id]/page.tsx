@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getMe, getEditable } from '@/lib/mock';
 import { createDraft } from '@/lib/actions/invitations';
-import { TEMPLATES, templateShades } from '@/lib/catalog';
+import { BLANK_TEMPLATE, TEMPLATES, templateShades } from '@/lib/catalog';
 import { TemplateArt } from '@/components/landing/TemplateArt';
 import { Studio } from '@/components/studio/Studio';
 export const metadata = { title: 'المحرر المتقدم', robots: { index: false } };
@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <p className="mb-8 text-ink-2">اختاروا نقطة البداية للمحرّر المتقدّم. يُخصم الرصيد عند النشر فقط.</p>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[null, ...TEMPLATES].map((t) => {
-              const slug = t?.slug ?? 'pure-white',
+              const slug = t?.slug ?? BLANK_TEMPLATE.slug,
                 shade = templateShades(slug)[0];
               return (
                 <form key={t?.slug ?? 'blank'} action={createDraft.bind(null, slug)}>

@@ -6,6 +6,7 @@ import { Faq } from '@/components/landing/Faq';
 import { FinalCta } from '@/components/landing/FinalCta';
 import { Hero } from '@/components/landing/Hero';
 import { HowItWorks } from '@/components/landing/HowItWorks';
+import { LiteMode } from '@/components/landing/LiteMode';
 import { Loyalty } from '@/components/landing/Loyalty';
 import { NamedInvite } from '@/components/landing/NamedInvite';
 import { Pricing } from '@/components/landing/Pricing';
@@ -83,6 +84,7 @@ export default async function LandingPage({ searchParams }: Props) {
         <SiteFooter lang={lang} settings={settings} />
       </Deferred>
       <DeferredWarmup />
+      <LiteMode />
     </div>
   );
 }

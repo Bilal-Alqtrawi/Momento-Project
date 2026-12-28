@@ -34,7 +34,6 @@ export const GuestRow = memo(function GuestRow({
 }) {
   const [more, setMore] = useState(false);
   const name = fullName(guest);
-  const seats = s.seats(guest.partySize);
   // cn ما بيدمج أصناف Button، فلازم !
   const iconButton = 'size-9 shrink-0 rounded-[10px]! p-0!';
 
@@ -71,10 +70,8 @@ export const GuestRow = memo(function GuestRow({
           <span dir="ltr" className="truncate text-end text-xs text-ink-3 max-lg:hidden">
             {displayLink}
           </span>
-          <span className="text-[11px] text-ink-3 lg:hidden">{seats}</span>
         </span>
       </button>
-      <span className="whitespace-nowrap rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-ink-2 max-lg:hidden">{seats}</span>
 
       <button
         type="button"

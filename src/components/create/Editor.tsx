@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 import { TemplateArt } from '@/components/landing/TemplateArt';
-import { Badge, Button, ButtonLink, Field, inputBase, Logo, ProgressBar, Segmented, Sheet } from '@/components/ui';
+import { Badge, Button, ButtonLink, Field, Logo, ProgressBar, Segmented, Sheet } from '@/components/ui';
 import { useAutoSave, identityDraft, saveLabels } from './useAutoSave';
 import { uploadDraftFile } from '@/lib/actions/invitations';
 import { findTemplate, READY_TEXTS, TEMPLATES, templateShades } from '@/lib/catalog';
@@ -26,9 +26,6 @@ const STEPS: { id: EditorStep; title: string }[] = [
   { id: 'music', title: 'الموسيقى' },
 ];
 
-/** بيظهر على غلاف المعاينة لحد ما يكتبوا اسم */
-const SAMPLE_GUEST = 'الأستاذ أحمد وعائلته';
-
 function toDraft(inv: Invitation): DraftInput {
   const { templateId, occasion, lang, coverMode, opening, cover, bride, groom, families, intro, closing, note, program, eventAt, venue, address, mapUrl, showCountdown, showMapButton, music } = inv;
   return { templateId, shadeId: inv.shade.id, occasion, lang, coverMode, opening, cover, bride, groom, families, intro, closing, note, program, eventAt, venue, address, mapUrl, showCountdown, showMapButton, music };
@@ -46,8 +43,6 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
   const [step, setStep] = useState<EditorStep>(STEPS.some((s) => s.id === requested) ? requested! : 'cover');
   const [view, setView] = useState<'cover' | 'inside'>('cover');
   const [device, setDevice] = useState<'phone' | 'desktop'>('phone');
-  const [asGuest, setAsGuest] = useState(true);
-  const [guestName, setGuestName] = useState('');
   const [mobilePane, setMobilePane] = useState<'form' | 'preview'>('form');
   const { saved, flush } = useAutoSave(invitation.id, invitation.revision ?? 0, draft, identityDraft);
   const [switching, setSwitching] = useState(false);
@@ -68,9 +63,10 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
     () => ({
       invitation: withPlaceholders({ ...invitation, ...draft, shade, status: 'draft' as const }),
       view,
-      guestLine: asGuest ? guestName.trim() || SAMPLE_GUEST : null,
+      // المحرر بيعرض الرابط العام، وأسماء الضيوف من صفحة الضيوف
+      guestLine: null,
     }),
-    [invitation, draft, shade, view, asGuest, guestName],
+    [invitation, draft, shade, view],
   );
 
   const issues = publishIssues(draft);
@@ -337,7 +333,7 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <div className={cn('flex w-full flex-col gap-5 overflow-y-auto p-4 lg:w-120 lg:shrink-0 lg:border-e lg:border-line lg:p-6', mobilePane === 'preview' && 'max-lg:hidden')}>
+        <div className={cn('relative flex w-full flex-col gap-5 overflow-y-auto p-4 lg:w-120 lg:shrink-0 lg:border-e lg:border-line lg:p-6', mobilePane === 'preview' && 'max-lg:hidden')}>
           <div className="flex flex-col gap-1">
             <h1 className="font-display text-xl font-bold">بيانات دعوتكم</h1>
             <p className="text-sm text-ink-3">كل ما تكتبونه يظهر في الدعوة فوراً.</p>
@@ -454,36 +450,10 @@ export function Editor({ invitation, published, dashboardHref }: { invitation: I
           </div>
           <PreviewFrame id={invitation.id} data={preview} device={device} />
           {view === 'cover' && (
-            <div className="flex w-full flex-col items-center gap-1.5">
-              <div className="flex w-full flex-wrap items-center justify-center gap-2">
-                <Segmented
-                  label="اسم الضيف على الغلاف"
-                  value={asGuest ? 'guest' : 'public'}
-                  onChange={(v) => setAsGuest(v === 'guest')}
-                  options={[
-                    { value: 'guest', label: 'باسم ضيف' },
-                    { value: 'public', label: 'الرابط العام' },
-                  ]}
-                />
-                {asGuest && (
-                  <input
-                    aria-label="اسم الضيف للمعاينة"
-                    aria-describedby="guest-preview-hint"
-                    value={guestName}
-                    maxLength={60}
-                    autoComplete="off"
-                    placeholder={`مثلاً: ${SAMPLE_GUEST}`}
-                    onChange={(e) => setGuestName(e.target.value)}
-                    className={cn(inputBase, 'max-w-60 border-line-strong py-2.5')}
-                  />
-                )}
-              </div>
-              {asGuest && (
-                <span id="guest-preview-hint" className="text-center text-xs text-ink-3">
-                  اسم للمعاينة فقط. تُضاف أسماء ضيوفكم وروابطهم من صفحة «أسماء الضيوف» في لوحة التحكم.
-                </span>
-              )}
-            </div>
+            <p className="text-center text-xs text-ink-3">
+              <b className="block text-sm text-plum">الرابط العام</b>
+              هكذا يظهر الغلاف لجميع الضيوف. تُضاف الأسماء والروابط الخاصة من صفحة «أسماء الضيوف» في لوحة التحكم.
+            </p>
           )}
         </div>
       </div>

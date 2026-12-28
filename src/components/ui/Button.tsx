@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 import { LinkPending } from './LinkPending';
 
 export type ButtonVariant =
-  | 'primary' | 'soft' | 'secondary' | 'neutral' | 'dark' | 'danger' | 'ghost' | 'light' | 'outline-light' | 'warning' | 'danger-solid';
+  | 'primary' | 'soft' | 'secondary' | 'neutral' | 'dark' | 'danger' | 'ghost' | 'light' | 'outline-light' | 'warning' | 'danger-solid' | 'cover' | 'cover-outline';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 
 const variants: Record<ButtonVariant, string> = {
@@ -21,6 +21,9 @@ const variants: Record<ButtonVariant, string> = {
   /* فوق الخلفيات الموف (الهيرو) */
   light: 'bg-white text-plum shadow-on-plum hover:bg-tint',
   'outline-light': 'border-[1.5px] border-white/70 bg-transparent text-white hover:bg-white/10',
+  /* على كرت الدعوة: ألوان القالب من متغيرات الكرت (coverVars) */
+  cover: 'bg-(--card-ink) text-(--card-base) hover:opacity-85',
+  'cover-outline': 'border border-(--card-ink)/40 text-(--card-ink) hover:bg-(--card-ink)/12',
 };
 
 const sizes: Record<ButtonSize, string> = {

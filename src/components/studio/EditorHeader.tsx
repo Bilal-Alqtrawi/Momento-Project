@@ -26,6 +26,12 @@ export function EditorHeader({ credit }: { credit: number }) {
   }
   return (
     <header>
+      <button className="flex shrink-0 items-center gap-1.5 border border-line" aria-label="العودة إلى لوحة التحكم" title="العودة إلى لوحة التحكم" onClick={() => leave('/org')}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+        <span className="max-[900px]:hidden">لوحة التحكم</span>
+      </button>
       <button onClick={() => leave('/org')} title="دعوات زبائني">
         <img className="h-10 w-16 object-contain" alt="Momento" src="/brand/logo-plum.svg" />
       </button>

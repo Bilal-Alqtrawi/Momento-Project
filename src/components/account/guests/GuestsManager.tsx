@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { Button, ButtonLink, ProgressBar, Sheet } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -48,7 +48,6 @@ export function GuestsManager({
   const left = Math.max(0, limit - used);
   const atLimit = left <= 0;
   const nearLimit = !atLimit && left <= 10;
-  const people = useMemo(() => guests.reduce((sum, g) => sum + g.partySize, 0), [guests]);
   const current = guests.find((g) => g.slug === selected) ?? guests[0];
   const title = cardTitle(card, 'ar');
   const displayBase = `momento.app/i/${card.slug}`;
@@ -118,15 +117,9 @@ export function GuestsManager({
 
   const counter = (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] font-bold lg:text-sm">
-          {s.count(used)} <span className="font-medium text-ink-3">{s.ofLimit(limit)}</span>
-        </p>
-        <p className="text-[13px] text-ink-3">
-          <span className="lg:hidden">{s.expectedShort(people)}</span>
-          <span className="max-lg:hidden">{s.expected(people)}</span>
-        </p>
-      </div>
+      <p className="text-[13px] font-bold lg:text-sm">
+        {s.count(used)} <span className="font-medium text-ink-3">{s.ofLimit(limit)}</span>
+      </p>
       <ProgressBar value={used} max={limit} label={s.barLabel} tone={atLimit ? 'error' : nearLimit ? 'orange' : 'plum'} />
     </div>
   );

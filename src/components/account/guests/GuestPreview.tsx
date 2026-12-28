@@ -34,16 +34,13 @@ export function GuestPreview({ invitation, guest }: { invitation: Invitation; gu
         </div>
       </div>
       {guest && (
-        <>
-          <p className="text-xs text-ink-3">{s.previewSeats(s.seats(guest.partySize))}</p>
-          <Link
-            href={`/i/${invitation.slug}/${guest.slug}`}
-            target="_blank"
-            className="text-[13px] font-semibold text-plum hover:text-plum-deep"
-          >
-            {s.openFull}
-          </Link>
-        </>
+        <Link
+          href={`/i/${invitation.slug}/${guest.slug}`}
+          target="_blank"
+          className="text-[13px] font-semibold text-plum hover:text-plum-deep"
+        >
+          {s.openFull}
+        </Link>
       )}
     </aside>
   );

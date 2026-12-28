@@ -95,7 +95,6 @@ export interface Guest {
   /** اللقب: الأستاذ، السيدة، عائلة… */
   title?: string;
   name: string;
-  partySize: number;
 }
 
 /** أسلوب القالب (للتصنيف بالمعرض وصفحة الهبوط) */
@@ -137,7 +136,7 @@ export interface TemplateSummary {
   /** وصف قصير للشكل: "إطار مزدوج"، "رسم زهور"… */
   tagline: L10n;
   /** TODO(backend): مؤقتاً مفتاح رسمة جاهزة بالواجهة، بعدين بيصير رابط صورة الغلاف */
-  art: 'royal' | 'pure' | 'night' | 'rose' | 'katb' | 'wax' | 'emblem' | 'veil' | SceneKey | LiveKey;
+  art: 'blank' | 'emblem' | 'veil' | SceneKey | LiveKey;
 }
 
 /** رأي عميل وافقت عليه الإدارة (Review بحالة approved) */

@@ -190,7 +190,7 @@ export function DesignedInvite({ inv, lang, guest, open }: { inv: Invitation; la
             ))}
             <span
               hidden={opening}
-              className="absolute bottom-[4%] left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-4 py-2 text-xs whitespace-nowrap text-white"
+              className="absolute bottom-[4%] left-1/2 animate-bob -translate-x-1/2 rounded-full bg-black/50 px-4 py-2 text-xs whitespace-nowrap text-white"
             >
               {UI[lang].tap}
             </span>

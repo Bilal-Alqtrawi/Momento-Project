@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { CardThumb } from '@/components/account/CardThumb';
+import { InvitationCover } from '@/components/account/InvitationCover';
 import { PageHeader } from '@/components/account/PageHeader';
 import { SectionCard } from '@/components/account/SectionCard';
-import { cardBadge, cardTitle, cardView } from '@/components/account/cardState';
+import { CARD_GRID } from '@/components/account/cardGrid';
+import { cardBadge, cardView } from '@/components/account/cardState';
 import { ACCOUNT_GALLERY_HREF } from '@/components/landing/nav';
-import { Badge, ButtonLink, ProgressBar } from '@/components/ui';
-import { formatShortDate } from '@/lib/format';
+import { ButtonLink } from '@/components/ui';
 import { ACCOUNT } from '@/lib/i18n';
 import { getMyInvitations, getSettings } from '@/lib/mock';
 
@@ -32,31 +31,11 @@ export default async function GuestsIndexPage() {
           <ButtonLink href={ACCOUNT_GALLERY_HREF}>{ACCOUNT.ar.board.emptyAction}</ButtonLink>
         </SectionCard>
       ) : (
-        <ul className="grid gap-3.5 md:grid-cols-2 lg:gap-5 2xl:grid-cols-3">
+        <ul className={CARD_GRID}>
           {cards.map((card) => {
-            const badge = cardBadge(cardView(card, settings, now));
-            const title = cardTitle(card);
             return (
               <li key={card.id}>
-                <Link
-                  href={`/account/i/${card.id}/guests`}
-                  className="flex h-full items-center gap-4 rounded-[20px] border border-line bg-white p-4 shadow-xs transition hover:border-plum/30 hover:bg-tint-2/70 lg:rounded-3xl lg:p-5"
-                >
-                  <CardThumb card={card} layout="row" />
-                  <span className="flex min-w-0 flex-1 flex-col gap-2">
-                    <span className="flex items-start justify-between gap-2">
-                      <b className="min-w-0 text-[15px] wrap-anywhere">{title}</b>
-                      <Badge tone={badge.tone} className="shrink-0">{badge.label}</Badge>
-                    </span>
-                    <span className="flex flex-wrap justify-between gap-x-3 text-[13px] text-ink-3">
-                      <span>{formatShortDate(card.eventAt, card.timeZone)}</span>
-                      <span>
-                        {s.count(card.guestsCount)} {s.ofLimit(card.guestsLimit)}
-                      </span>
-                    </span>
-                    <ProgressBar value={card.guestsCount} max={card.guestsLimit} label={`${s.barLabel}: ${title}`} />
-                  </span>
-                </Link>
+                <InvitationCover card={card} badge={cardBadge(cardView(card, settings, now))} href={`/account/i/${card.id}/guests`} />
               </li>
             );
           })}

@@ -72,10 +72,7 @@ export function layer(kind: Kind, face: Face, id: string, y = 300, size = 18): L
     text: { ar: labels[kind] },
   };
 }
-/** قوالب بدون إطار: الأبيض النقي، وقوالب المشاهد (المشهد هو الإطار) */
-export const FRAMELESS = ['pure-white', 'life-emblem', 'tatreez', 'velvet-curtain', 'candle-path', 'levantine-gate', 'marble-gold', 'sea-sunset', 'lace-veil', 'crystal-curtain', 'silk-pearls', 'mashrabiya', 'sealed-envelope', 'sky-lanterns', 'rose-water', 'peacock', 'golden-dome', 'stone-arcade', 'jouri-rose'];
-
-export function initialDesign(blank: boolean, slug = 'royal'): Design {
+export function initialDesign(blank: boolean, slug = 'pure-white'): Design {
   const layers: Layer[] = [];
   function put(kind: Kind, y: number, size: number, face: Face = 'inside') {
     const row = layer(kind, face, face + kind, y, size);
@@ -86,7 +83,7 @@ export function initialDesign(blank: boolean, slug = 'royal'): Design {
     put('opening', 180, 18, 'cover');
     put('guest', 300, 22, 'cover');
     put('seal', 438, 54, 'cover');
-    put(slug === 'night' ? 'star' : 'arch', 65, 34);
+    put('arch', 65, 34);
     put('opening', 129, 14);
     put('families', 157, 14);
     put('bride', 205, 44);
@@ -102,8 +99,8 @@ export function initialDesign(blank: boolean, slug = 'royal'): Design {
   return {
     layers,
     blank,
-    frame: !blank && !FRAMELESS.includes(slug),
-    head: ['roses', 'aqd-qiran', 'pure-white'].includes(slug) ? 2 : 0,
+    frame: false,
+    head: slug === 'pure-white' ? 2 : 0,
     body: 1,
     opening: 'split',
   };

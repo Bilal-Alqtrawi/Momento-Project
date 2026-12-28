@@ -9,8 +9,6 @@ type UI = {
   id: string;
   lang: Lang;
   desktop: boolean;
-  guest: string;
-  named: boolean;
   preview: boolean;
   busy: boolean;
   error: string;
@@ -53,8 +51,6 @@ export function createEditorStore(initial: Invitation) {
       id: 'insidebride',
       lang: 'ar',
       desktop: false,
-      guest: 'الأستاذ أحمد وعائلته',
-      named: true,
       preview: false,
       busy: false,
       error: '',
@@ -130,8 +126,6 @@ export function useActions() {
     select: (id: string) => ui({ id }),
     setFace: (face: Face) => ui({ face }),
     setLang: (lang: Lang) => ui({ lang }),
-    setGuest: (guest: string) => ui({ guest }),
-    setNamed: (named: boolean) => ui({ named }),
     setDesktop: (desktop: boolean) => ui({ desktop }),
     setTool: (tool: number) => ui({ tool }),
     setPreview: (preview: boolean) => ui({ preview }),

@@ -136,7 +136,7 @@ export async function getApprovedReviews(): Promise<Review[]> {
 export const DEMO_LINKS = [
   { href: '/i/sara-mohammad', label: 'دعوة بالرابط العام (بلغتين)' },
   { href: '/i/sara-mohammad/ahmad', label: 'دعوة باسم ضيف' },
-  { href: '/i/laila-yousef/nour', label: 'درجة "ليل وذهب" (عربي بس)' },
+  { href: '/i/laila-yousef/nour', label: 'فوانيس السماء باسم ضيف (عربي بس)' },
   { href: '/i/rana-karim', label: 'رابط متوقف (خلص النشر التجريبي)' },
   { href: '/i/heba-omar', label: MEMORY_ENABLED ? 'ذكرى منتهية' : 'دعوة منتهية' },
   { href: '/i/not-a-real-link', label: 'رابط غلط' },

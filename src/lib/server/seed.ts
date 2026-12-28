@@ -1,5 +1,5 @@
 /** البيانات الأولى: حسابين للتجربة + دعوات العرض. التواريخ النسبية عشان ما تخرب مع الوقت */
-import { READY_TEXTS, SHADES } from '../catalog';
+import { READY_TEXTS, templateShades } from '../catalog';
 import type { Guest } from '../types';
 import type { Db, InvitationRecord, UserRecord } from './model';
 import { hashPassword } from './password';
@@ -25,7 +25,10 @@ interface Seed {
   /** العروس، العريس، وبالإنجليزي إذا الدعوة بلغتين */
   names: [string, string, string?, string?];
   eventAt: string;
-  shade?: keyof typeof SHADES;
+  /** من القوالب المعتمدة */
+  template: string;
+  /** رقم الدرجة بالقالب */
+  shade?: number;
   paid?: boolean;
   draft?: boolean;
   views?: number;
@@ -34,13 +37,13 @@ interface Seed {
   reviewed?: boolean;
 }
 
-function invitation({ id, slug, ownerId, names, eventAt, shade = 'royal', paid = true, draft, views = 0, guests = [], occasion = 'wedding', reviewed = true }: Seed): InvitationRecord {
+function invitation({ id, slug, ownerId, names, eventAt, template, shade = 0, paid = true, draft, views = 0, guests = [], occasion = 'wedding', reviewed = true }: Seed): InvitationRecord {
   const [bride, groom, brideEn, groomEn] = names;
   return {
     id, slug, ownerId, occasion, views, guests, reviewed, eventAt,
     lang: brideEn ? 'both' : 'ar',
-    templateId: shade === 'night' ? 'night' : 'royal',
-    shade: SHADES[shade],
+    templateId: template,
+    shade: templateShades(template)[shade],
     coverMode: 'opening',
     opening: READY_TEXTS.opening[0],
     bride: { ar: bride, en: brideEn },
@@ -66,12 +69,12 @@ function invitation({ id, slug, ownerId, names, eventAt, shade = 'royal', paid =
 }
 
 const GUESTS: Guest[] = [
-  { slug: 'ahmad', title: 'الأستاذ', name: 'أحمد وعائلته', partySize: 4 },
-  { slug: 'rana', title: 'الآنسة', name: 'رنا خليل', partySize: 1 },
-  { slug: 'almasri', title: 'عائلة', name: 'المصري الكريمة', partySize: 6 },
-  { slug: 'sami', title: 'الدكتور', name: 'سامي عودة', partySize: 2 },
-  { slug: 'huda', title: 'السيدة', name: 'هدى ناصر', partySize: 2 },
-  { slug: 'friends', name: 'شباب الجامعة', partySize: 8 },
+  { slug: 'ahmad', title: 'الأستاذ', name: 'أحمد وعائلته' },
+  { slug: 'rana', title: 'الآنسة', name: 'رنا خليل' },
+  { slug: 'almasri', title: 'عائلة', name: 'المصري الكريمة' },
+  { slug: 'sami', title: 'الدكتور', name: 'سامي عودة' },
+  { slug: 'huda', title: 'السيدة', name: 'هدى ناصر' },
+  { slug: 'friends', name: 'شباب الجامعة' },
 ];
 
 const user = (u: Pick<UserRecord, 'id' | 'name' | 'email' | 'type' | 'referralCode'> & Partial<UserRecord>): UserRecord => ({
@@ -103,22 +106,22 @@ export function seed(): Db {
     sessions: {},
     invitations: [
       /* دعوات حساب سارة */
-      invitation({ id: 'c1', slug: 'sara-mohammad', ownerId: 'sara', names: ['سارة', 'محمد', 'Sara', 'Mohammad'], eventAt: '2027-05-14T20:00:00+03:00', views: 230, guests: GUESTS }),
-      invitation({ id: 'c2', slug: '', ownerId: 'sara', names: ['ليلى', 'يوسف'], shade: 'night', eventAt: eventIn(60), draft: true }),
-      invitation({ id: 'c3', slug: 'jana-ahmad', ownerId: 'sara', names: ['جنى', 'أحمد'], shade: 'ivory', occasion: 'engagement', eventAt: eventIn(0), views: 170 }),
-      invitation({ id: 'c4', slug: 'rana-and-karim', ownerId: 'sara', names: ['رنا', 'كريم'], shade: 'ivory', eventAt: eventIn(40), paid: false, views: 7 }),
-      invitation({ id: 'c5', slug: 'nour-ali', ownerId: 'sara', names: ['نور', 'علي'], shade: 'ivory', occasion: 'katb', eventAt: eventIn(30), paid: false, views: 10 }),
-      invitation({ id: 'c6', slug: 'dina-murad', ownerId: 'sara', names: ['دينا', 'مراد'], shade: 'ivory', eventAt: eventIn(-345), views: 655 }),
-      invitation({ id: 'c7', slug: 'hiba-omar', ownerId: 'sara', names: ['هبة', 'عمر'], eventAt: eventIn(-60), views: 412, reviewed: false }),
+      invitation({ id: 'c1', slug: 'sara-mohammad', ownerId: 'sara', names: ['سارة', 'محمد', 'Sara', 'Mohammad'], template: 'velvet-curtain', eventAt: '2027-05-14T20:00:00+03:00', views: 230, guests: GUESTS }),
+      invitation({ id: 'c2', slug: '', ownerId: 'sara', names: ['ليلى', 'يوسف'], template: 'sky-lanterns', eventAt: eventIn(60), draft: true }),
+      invitation({ id: 'c3', slug: 'jana-ahmad', ownerId: 'sara', names: ['جنى', 'أحمد'], template: 'jouri-rose', shade: 2, occasion: 'engagement', eventAt: eventIn(0), views: 170 }),
+      invitation({ id: 'c4', slug: 'rana-and-karim', ownerId: 'sara', names: ['رنا', 'كريم'], template: 'silk-pearls', eventAt: eventIn(40), paid: false, views: 7 }),
+      invitation({ id: 'c5', slug: 'nour-ali', ownerId: 'sara', names: ['نور', 'علي'], template: 'mashrabiya', occasion: 'katb', eventAt: eventIn(30), paid: false, views: 10 }),
+      invitation({ id: 'c6', slug: 'dina-murad', ownerId: 'sara', names: ['دينا', 'مراد'], template: 'marble-gold', eventAt: eventIn(-345), views: 655 }),
+      invitation({ id: 'c7', slug: 'hiba-omar', ownerId: 'sara', names: ['هبة', 'عمر'], template: 'peacock', eventAt: eventIn(-60), views: 412, reviewed: false }),
       /* دعوات المنظّم */
-      invitation({ id: 'o1', slug: 'rami-dana', ownerId: 'lamsa', names: ['رامي', 'دانا'], eventAt: eventIn(12), views: 412 }),
-      invitation({ id: 'o2', slug: 'nisreen-fadi', ownerId: 'lamsa', names: ['نسرين', 'فادي'], occasion: 'engagement', eventAt: eventIn(0), views: 268 }),
-      invitation({ id: 'o3', slug: 'leen-samer', ownerId: 'lamsa', names: ['لين', 'سامر'], occasion: 'katb', eventAt: eventIn(22), views: 190 }),
-      invitation({ id: 'o4', slug: '', ownerId: 'lamsa', names: ['مها', 'يزن'], eventAt: eventIn(36), draft: true }),
+      invitation({ id: 'o1', slug: 'rami-dana', ownerId: 'lamsa', names: ['رامي', 'دانا'], template: 'sea-sunset', eventAt: eventIn(12), views: 412 }),
+      invitation({ id: 'o2', slug: 'nisreen-fadi', ownerId: 'lamsa', names: ['نسرين', 'فادي'], template: 'rose-water', occasion: 'engagement', eventAt: eventIn(0), views: 268 }),
+      invitation({ id: 'o3', slug: 'leen-samer', ownerId: 'lamsa', names: ['لين', 'سامر'], template: 'golden-dome', occasion: 'katb', eventAt: eventIn(22), views: 190 }),
+      invitation({ id: 'o4', slug: '', ownerId: 'lamsa', names: ['مها', 'يزن'], template: 'crystal-curtain', shade: 2, eventAt: eventIn(36), draft: true }),
       /* دعوات العرض العامة (صفحة /dev) */
-      invitation({ id: 'demo-night', slug: 'laila-yousef', ownerId: 'demo', names: ['ليلى', 'يوسف'], shade: 'night', eventAt: eventIn(90), guests: [{ slug: 'nour', title: 'الآنسة', name: 'نور', partySize: 1 }] }),
-      invitation({ id: 'demo-stopped', slug: 'rana-karim', ownerId: 'demo', names: ['رنا', 'كريم', 'Rana', 'Karim'], eventAt: eventIn(90), paid: false, views: 10 }),
-      invitation({ id: 'demo-expired', slug: 'heba-omar', ownerId: 'demo', names: ['هبة', 'عمر', 'Heba', 'Omar'], eventAt: eventIn(-430) }),
+      invitation({ id: 'demo-night', slug: 'laila-yousef', ownerId: 'demo', names: ['ليلى', 'يوسف'], template: 'sky-lanterns', eventAt: eventIn(90), guests: [{ slug: 'nour', title: 'الآنسة', name: 'نور' }] }),
+      invitation({ id: 'demo-stopped', slug: 'rana-karim', ownerId: 'demo', names: ['رنا', 'كريم', 'Rana', 'Karim'], template: 'velvet-curtain', eventAt: eventIn(90), paid: false, views: 10 }),
+      invitation({ id: 'demo-expired', slug: 'heba-omar', ownerId: 'demo', names: ['هبة', 'عمر', 'Heba', 'Omar'], template: 'stone-arcade', eventAt: eventIn(-430) }),
     ],
     orders: [],
     reviews: [],

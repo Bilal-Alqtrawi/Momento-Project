@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { CARD_GRID } from '../cardGrid';
 import { useFilters, useSearchTerms, normalizeSearch } from '../PanelState';
 import { memo, useMemo, useState } from 'react';
 import { useFormStatus } from 'react-dom';
@@ -114,9 +115,9 @@ export function AccountGallery({ templates, settings }: { templates: TemplateSum
           </Button>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <ul className={CARD_GRID}>
           {!filtered && (
-            <li>
+            <li className="max-sm:col-span-full">
               <CustomCard price={`${formatNumber(settings.customDesignFrom)} ${settings.currency}`} />
             </li>
           )}
@@ -182,7 +183,7 @@ const TemplateCard = memo(function TemplateCard({ tpl, onPreview }: { tpl: Templ
 function UseButton({ name }: { name: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} aria-label={S.useOf(name)} className={cn(COVER_ACTION, 'cursor-pointer hover:opacity-85 disabled:opacity-60')}>
+    <button type="submit" disabled={pending} aria-label={S.useOf(name)} className={cn(COVER_ACTION, 'cursor-pointer @max-[15rem]/card:w-full @max-[15rem]/card:justify-center hover:opacity-85 disabled:opacity-60')}>
       {pending ? S.using : S.use}
     </button>
   );

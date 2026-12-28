@@ -38,7 +38,7 @@ export function QuickActions({ card, title, onDelete }: { card: InvitationCard; 
   }
 
   return (
-    <div ref={root} className="absolute end-2.5 top-2.5 z-10" onKeyDown={(e) => {
+    <div ref={root} className="absolute end-3 top-3 z-10 @max-[15rem]/card:end-2 @max-[15rem]/card:top-2" onKeyDown={(e) => {
       if (open && e.key === 'Escape') close();
     }}>
       <button
@@ -55,7 +55,7 @@ export function QuickActions({ card, title, onDelete }: { card: InvitationCard; 
         </svg>
       </button>
       {open && (
-        <div id={id} className="absolute end-0 top-full mt-1 grid w-48 rounded-2xl border border-line bg-white p-1.5 shadow-card motion-safe:animate-fade-up" onClick={close}>
+        <div id={id} className="absolute end-0 top-full mt-1 grid w-[min(12rem,100cqw-1rem)] rounded-2xl border border-line bg-white p-1.5 shadow-card motion-safe:animate-fade-up" onClick={close}>
           <Link className={item} href={memory ? publicLink : `/preview/${card.id}?full=1`} target="_blank" rel="noopener">
             <NavIcon d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0" size={17} />
             {MEMORY_ENABLED && memory ? 'عرض الذكرى' : 'معاينة الدعوة'}

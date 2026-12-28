@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { field, toggle, slider } from './controls';
 import { MAP_EXAMPLE } from '@/lib/placeholders';
 import { completeUrl } from '@/lib/validate';
-import { labels, fonts, initialDesign, FRAMELESS, type Design, type Kind } from '@/lib/studio';
+import { labels, fonts, initialDesign, type Design, type Kind } from '@/lib/studio';
 import type { Invitation } from '@/lib/types';
-import { TEMPLATES, templateShades } from '@/lib/catalog';
+import { BLANK_TEMPLATE, TEMPLATES, templateShades } from '@/lib/catalog';
 import { splitZoned, zonedIso } from '@/lib/draft';
 import { uploadDraftFile } from '@/lib/actions/invitations';
 
@@ -75,7 +75,7 @@ function TemplatesPanel() {
             ...d,
             blank: false,
             head: initialDesign(false, slug).head,
-            frame: !FRAMELESS.includes(slug),
+            frame: false,
             ink: undefined,
             background: undefined,
           };
@@ -86,7 +86,7 @@ function TemplatesPanel() {
 
   return (
     <>
-      <button onClick={() => switchTemplate('pure-white', true)}>＋ ابدأ من الصفر</button>
+      <button onClick={() => switchTemplate(BLANK_TEMPLATE.slug, true)}>＋ ابدأ من الصفر</button>
       {TEMPLATES.map((q) => (
         <button
           key={q.slug}

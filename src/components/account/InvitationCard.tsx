@@ -3,7 +3,7 @@
 import { MEMORY_ENABLED } from '@/lib/features';
 import { useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
-import { Badge, Button, ButtonLink, CopyButton, ProgressBar, Sheet } from '@/components/ui';
+import { Badge, Button, ButtonLink, CopyButton, Sheet } from '@/components/ui';
 import { formatNumber } from '@/lib/format';
 import { ACCOUNT, t } from '@/lib/i18n';
 import { findTemplate } from '@/lib/catalog';
@@ -11,7 +11,7 @@ import { deleteDraft } from '@/lib/actions/invitations';
 import type { Settings } from '@/lib/mock';
 import type { InvitationCard as Card, Lang } from '@/lib/types';
 import { QuickActions } from './QuickActions';
-import { CardThumb } from './CardThumb';
+import { CardMini, COVER_CARD, CoverMeter, coverVars, FadingCover } from './CardCover';
 import { cardActions, cardBadge, cardMeta, cardTitle, cardView, type CardAction, type CardView } from './cardState';
 import { cn } from '@/lib/cn';
 
@@ -112,53 +112,47 @@ export function InvitationCard({
   return (
     <>
       {layout === 'grid' ? (
-        <article className="group flex min-w-0 flex-col gap-3 rounded-[22px] border border-line bg-white p-2.5 shadow-xs transition-[translate,border-color,box-shadow] duration-300 ease-soft hover:border-plum/20 hover:shadow-card-sm motion-safe:hover:-translate-y-1 focus-within:border-plum/30 @2xl:grid @2xl:grid-cols-[17rem_1fr_11rem] @2xl:items-center @2xl:gap-5 @2xl:pe-5">
-          <div className="relative">
-            <CardThumb card={card} layout="grid" />
-            <Badge tone={badge.tone} dot className={cn('absolute start-2.5 top-2.5 z-1 shadow-xs ring-1 ring-ink/5', badge.tone === 'warning' && 'text-warning-ink!')}>{badge.label}</Badge>
-            <QuickActions card={card} title={title} onDelete={() => setConfirming(true)} />
-          </div>
-          <div className="flex flex-col gap-2 px-1.5">
+        <article style={coverVars(card)} className={COVER_CARD}>
+          <FadingCover card={card} />
+          <Badge tone={badge.tone} dot className={cn('absolute start-3 top-3 z-1 shadow-xs ring-1 ring-ink/5 @max-[15rem]/card:start-2 @max-[15rem]/card:top-2.5 @max-[15rem]/card:px-2 @max-[15rem]/card:text-[11px]', badge.tone === 'warning' && 'text-warning-ink!')}>{badge.label}</Badge>
+          <QuickActions card={card} title={title} onDelete={() => setConfirming(true)} />
+
+          <div className="relative flex flex-1 flex-col gap-2 bg-(--card-base) px-4 pt-1.5 pb-4 text-(--card-muted) @max-[15rem]/card:px-2.5 @max-[15rem]/card:pb-2.5">
             <div>
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="min-w-0 font-display text-base leading-relaxed font-bold text-balance wrap-anywhere">{title}</h3>
+              <div className="flex items-start justify-between gap-3 @max-[15rem]/card:gap-1.5">
+                <h3 className="min-w-0 font-display text-lg @max-[15rem]/card:text-[15px] leading-snug font-bold text-balance wrap-anywhere text-(--card-ink)">{title}</h3>
                 {view !== 'draft' && !isTrial && (
-                  <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-[13px] font-bold text-plum tabular-nums">
+                  <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-[13px] font-bold text-(--card-ink) tabular-nums">
                     <EyeIcon />
                     {views}
                     <span className="sr-only">{ACCOUNT[lang].views}</span>
                   </span>
                 )}
               </div>
-              <p className="text-[13px] text-ink-3">{lang === 'ar' ? `قالب ${templateName}` : `${templateName} template`}</p>
+              <p className="mt-0.5 text-[13px] leading-snug">{lang === 'ar' ? `قالب ${templateName}` : `${templateName} template`}</p>
             </div>
-            <p className="flex min-w-0 items-start gap-1.5 text-[13px] leading-5 text-ink-2">
+            <p className="flex min-w-0 items-start gap-1.5 text-[13px] leading-5 @max-[15rem]/card:text-xs @max-[15rem]/card:leading-5">
               <MetaIcon view={view} />
               <span>{cardMeta(card, view, settings, now, lang)}</span>
             </p>
             {MEMORY_ENABLED && card.status === 'memory' && (
-              <div className="flex items-center justify-between gap-2 text-sm font-bold text-plum">
+              <div className="flex items-center justify-between gap-2 text-sm font-bold text-(--card-ink)">
                 <a href={`/i/${card.slug}`} target="_blank" rel="noopener" className="py-1 hover:underline">
                   {lang === 'ar' ? 'معاينة الذكرى' : 'Preview memory'} ↗
                 </a>
                 {view === 'expiring' && <button type="button" className="py-1 hover:underline" onClick={shareMemory}>{lang === 'ar' ? 'مشاركة' : 'Share'}</button>}
               </div>
             )}
-            {isTrial && (
-              <div className="flex items-center gap-2.5">
-                <ProgressBar className="h-1.5! flex-1" value={card.viewsTotal} max={card.trialLimit} label={s.viewsBar} tone={view === 'stopped' ? 'error' : 'orange'} />
-                <span className="shrink-0 text-xs font-bold text-ink-2 tabular-nums">{s.viewsOf(views, card.trialLimit)}</span>
-              </div>
-            )}
-          </div>
-          <div className="mx-1.5 mt-auto flex flex-wrap gap-2 pt-1 pb-1.5 @2xl:m-0 @2xl:flex-col @2xl:p-0">
-            {renderAction(primary, { className: 'min-h-10 grow-2 rounded-xl! px-3! text-center not-hover:shadow-none!' })}
-            {(MEMORY_ENABLED || view !== 'expired') && renderAction(secondary, { className: 'min-h-10 grow rounded-xl! px-3! text-center' })}
+            {isTrial && <CoverMeter label={s.viewsBar} text={s.viewsOf(views, card.trialLimit)} value={card.viewsTotal} max={card.trialLimit} />}
+            <div className="mt-auto flex flex-wrap gap-2 pt-1">
+              {renderAction({ ...primary, variant: 'cover' }, { className: 'min-h-10 grow-2 text-center @max-[15rem]/card:w-full @max-[15rem]/card:px-2' })}
+              {(MEMORY_ENABLED || view !== 'expired') && renderAction({ ...secondary, variant: 'cover-outline' }, { className: 'min-h-10 grow text-center @max-[15rem]/card:w-full @max-[15rem]/card:px-2' })}
+            </div>
           </div>
         </article>
       ) : (
         <article className="flex items-center gap-3 rounded-[18px] bg-white p-3">
-          <CardThumb card={card} layout="row" />
+          <CardMini card={card} />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h3 className="text-sm font-bold">{title}</h3>
             <Badge tone={badge.tone} className="self-start">
@@ -202,7 +196,7 @@ function MetaIcon({ view }: { view: CardView }) {
         ? 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'
         : 'M4 5h16v14H4zM4 15l4-4 5 5M14 13l2-2 4 4M15.5 8.5h.01';
   return (
-    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-4 shrink-0 text-ink-3">
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-4 shrink-0">
       <path d={d} />
     </svg>
   );

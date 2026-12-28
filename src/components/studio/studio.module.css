@@ -184,10 +184,6 @@
   flex-wrap: wrap;
   justify-content: center;
 }
-.row input {
-  max-width: 165px;
-  padding: 4px;
-}
 .bar {
   font-size: 15px;
   max-width: 100%;

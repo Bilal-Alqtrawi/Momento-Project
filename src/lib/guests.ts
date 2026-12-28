@@ -7,10 +7,9 @@ export const GUEST_TITLES = ['الأستاذ', 'السيدة', 'الآنسة', '
 export interface GuestInput {
   title?: string;
   name: string;
-  partySize: number;
 }
 
-export const GUEST_CSV_HEADER = ['اللقب', 'الاسم', 'عدد الأشخاص'];
+export const GUEST_CSV_HEADER = ['اللقب', 'الاسم'];
 
 /**
  * ملف كل الروابط. بدون ضيوف بيرجع النموذج الفاضي (العناوين بس).
@@ -20,6 +19,6 @@ export async function exportGuestLinks(guests: Guest[], linkBase: string): Promi
   if (!guests.length) return toCsv([GUEST_CSV_HEADER]);
   return toCsv([
     [...GUEST_CSV_HEADER, 'الرابط'],
-    ...guests.map((g) => [g.title ?? '', g.name, String(g.partySize), `${linkBase}/${g.slug}`]),
+    ...guests.map((g) => [g.title ?? '', g.name, `${linkBase}/${g.slug}`]),
   ]);
 }

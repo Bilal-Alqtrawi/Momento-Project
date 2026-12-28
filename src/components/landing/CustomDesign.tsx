@@ -98,7 +98,7 @@ function Example({ slug, lang }: { slug: string; lang: Lang }) {
   const { art, name } = findTemplate(slug);
   return (
     <figure className="flex flex-col gap-2 text-center">
-      <div className="overflow-hidden rounded-lg shadow-sm ring-1 ring-ink/10 transition-[translate,box-shadow] duration-500 ease-soft motion-safe:[@media(hover:hover)]:hover:-translate-y-1.5 [@media(hover:hover)]:hover:shadow-card">
+      <div className="overflow-hidden rounded-lg shadow-sm ring-1 ring-ink/10 transition-[translate] duration-500 ease-soft motion-safe:[@media(hover:hover)]:hover:-translate-y-1.5 [@media(hover:hover)]:hover:shadow-card">
         <TemplateArt art={art} />
       </div>
       <figcaption className="text-xs font-semibold text-ink-2 md:text-[13px]">{t(name, lang)}</figcaption>

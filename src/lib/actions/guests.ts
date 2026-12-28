@@ -45,7 +45,6 @@ function insert(inv: InvitationRecord, input: GuestInput): Guest {
     slug: guestSlug(name, inv.guests),
     title: input.title || undefined,
     name,
-    partySize: Math.min(50, Math.max(1, Math.round(input.partySize) || 1)),
   };
   inv.guests.unshift(guest);
   return guest;
@@ -64,17 +63,15 @@ export async function removeGuest(id: string, slug: string): Promise<void> {
   });
 }
 
-/** رفع قائمة CSV: اللقب، الاسم، عدد الأشخاص. بيوقف عند الحد. TODO(backend): xlsx */
+/** رفع قائمة CSV: اللقب، الاسم (أي أعمدة زيادة بتنتجاهل). بيوقف عند الحد. TODO(backend): xlsx */
 export async function importGuests(id: string, csv: string): Promise<{ firstSlug?: string; added: number; invalid: number; overLimit: number }> {
   const rows = parseCsv(csv);
   if (rows[0]?.[1]?.trim() === GUEST_CSV_HEADER[1]) rows.shift();
   const valid: GuestInput[] = [];
   let invalid = 0;
-  for (const [title = '', name = '', seats = ''] of rows) {
-    const western = seats.trim().replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-    const partySize = western ? Number(western) : 1;
-    if (!name.trim() || !Number.isInteger(partySize) || partySize < 1) invalid++;
-    else valid.push({ title: title.trim() === 'بدون' ? '' : title.trim(), name, partySize });
+  for (const [title = '', name = ''] of rows) {
+    if (!name.trim()) invalid++;
+    else valid.push({ title: title.trim() === 'بدون' ? '' : title.trim(), name });
   }
   return change(id, (inv) => {
     const room = Math.max(0, guestLimit(inv) - inv.guests.length);

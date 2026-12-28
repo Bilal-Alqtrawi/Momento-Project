@@ -1,3 +1,4 @@
+import { CARD_GRID } from '@/components/account/cardGrid';
 import { ACCOUNT } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 
@@ -38,13 +39,13 @@ export default function AccountLoading() {
         </div>
       </div>
 
-      <div aria-hidden className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4 lg:gap-5">
+      <div aria-hidden className={CARD_GRID}>
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="flex flex-col gap-3 rounded-[22px] border border-line bg-white p-2.5">
-            <Block className="h-44 rounded-[16px]" />
-            <Block className="mx-1.5 h-6 w-1/3" />
-            <Block className="mx-1.5 h-5 w-3/4" />
-            <Block className="mx-1.5 mt-3 mb-1.5 h-10" />
+          <div key={i} className="flex flex-col gap-3 overflow-hidden rounded-2xl bg-white pb-4 shadow-card-sm">
+            <Block className="aspect-[3/4] rounded-none" />
+            <Block className="mx-5 h-6 w-1/2" />
+            <Block className="mx-5 h-5 w-3/4" />
+            <Block className="mx-5 mt-2 h-10 rounded-full" />
           </div>
         ))}
       </div>

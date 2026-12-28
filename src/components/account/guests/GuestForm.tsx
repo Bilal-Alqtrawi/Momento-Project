@@ -20,24 +20,18 @@ export function GuestForm({
 }) {
   const [title, setTitle] = useState<string>(GUEST_TITLES[0]);
   const [name, setName] = useState('');
-  const [seats, setSeats] = useState('2');
-  const [errors, setErrors] = useState<{ name?: string; seats?: string }>({});
+  const [error, setError] = useState('');
   const nameRef = useRef<HTMLInputElement>(null);
-  const seatsRef = useRef<HTMLInputElement>(null);
   const id = useId();
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (disabled || atLimit) return;
-    const partySize = Number(seats);
-    const next = {
-      name: name.trim() ? undefined : s.needName,
-      seats: Number.isInteger(partySize) && partySize >= 1 ? undefined : s.needSeats,
-    };
-    setErrors(next);
-    if (next.name) return nameRef.current?.focus();
-    if (next.seats) return seatsRef.current?.focus();
-    if (await onAdd({ title, name, partySize })) {
+    if (!name.trim()) {
+      setError(s.needName);
+      return nameRef.current?.focus();
+    }
+    if (await onAdd({ title, name })) {
       setName('');
       nameRef.current?.focus();
     }
@@ -48,7 +42,7 @@ export function GuestForm({
 
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-2 rounded-2xl bg-tint-2 p-3.5">
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2.5 lg:grid-cols-[130px_minmax(0,1fr)_110px_auto]">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2.5 lg:grid-cols-[130px_minmax(0,1fr)_auto]">
         <label className={label}>
           {s.titleLabel}
           <select className={cn(input, 'h-12')} value={title} onChange={(e) => setTitle(e.target.value)}>
@@ -58,7 +52,7 @@ export function GuestForm({
             ))}
           </select>
         </label>
-        <label className={cn(label, 'max-lg:order-first max-lg:col-span-3')}>
+        <label className={cn(label, 'max-lg:order-first max-lg:col-span-2')}>
           {s.nameLabel}
           <input
             ref={nameRef}
@@ -68,30 +62,11 @@ export function GuestForm({
             autoComplete="off"
             enterKeyHint="done"
             placeholder={s.namePlaceholder}
-            aria-invalid={!!errors.name}
-            aria-describedby={errors.name ? `${id}-name` : undefined}
+            aria-invalid={!!error}
+            aria-describedby={error ? `${id}-name` : undefined}
             onChange={(e) => {
               setName(e.target.value);
-              setErrors((v) => ({ ...v, name: undefined }));
-            }}
-          />
-        </label>
-        <label className={label}>
-          {s.seatsLabel}
-          <input
-            ref={seatsRef}
-            type="number"
-            min={1}
-            inputMode="numeric"
-            placeholder="2"
-            onFocus={(e) => e.target.select()}
-            className={input}
-            value={seats}
-            aria-invalid={!!errors.seats}
-            aria-describedby={errors.seats ? `${id}-seats` : undefined}
-            onChange={(e) => {
-              setSeats(e.target.value);
-              setErrors((v) => ({ ...v, seats: undefined }));
+              setError('');
             }}
           />
         </label>
@@ -99,14 +74,9 @@ export function GuestForm({
           {s.add}
         </Button>
       </div>
-      {errors.name && (
+      {error && (
         <p id={`${id}-name`} role="alert" className="text-xs text-error">
-          {errors.name}
-        </p>
-      )}
-      {errors.seats && (
-        <p id={`${id}-seats`} role="alert" className="text-xs text-error">
-          {errors.seats}
+          {error}
         </p>
       )}
     </form>

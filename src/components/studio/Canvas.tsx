@@ -9,12 +9,9 @@ export function Canvas() {
     face = useEditor((s) => s.face),
     desktop = useEditor((s) => s.desktop),
     lang = useEditor((s) => s.lang),
-    named = useEditor((s) => s.named),
-    guest = useEditor((s) => s.guest),
     sel = useEditor(selected);
-  const { setDesktop, setGuest, setNamed, setFace } = useActions(),
+  const { setDesktop, setFace } = useActions(),
     move = useDrag();
-  const guestLine = named ? guest : null;
   return (
     <main>
       <section className={styles.row}>
@@ -35,22 +32,14 @@ export function Canvas() {
               inv={inv}
               face={face}
               lang={lang}
-              guest={guestLine}
+              guest={null}
               drag={desktop ? undefined : move}
               selected={desktop ? undefined : sel?.id}
             />
           </div>
         </div>
       </div>
-      {face === 'cover' && (
-        <section className={styles.row}>
-          <div>
-            {toggle('معاينة باسم ضيف', named, () => setNamed(true))}
-            {toggle('الرابط العام', !named, () => setNamed(false))}
-            {named && <input aria-label="اسم تجريبي" value={guest} onChange={(e) => setGuest(e.target.value)} />}
-          </div>
-        </section>
-      )}
+      {face === 'cover' && <p className="text-center">الرابط العام: هكذا يظهر الغلاف لجميع الضيوف. تُضاف الأسماء من صفحة «أسماء الضيوف».</p>}
       <p>{desktop ? 'عرض الكمبيوتر · حرّكوا العناصر في وضع الجوال' : 'اسحبوا العناصر للمحاذاة · جوال 360 × 680'}</p>
     </main>
   );

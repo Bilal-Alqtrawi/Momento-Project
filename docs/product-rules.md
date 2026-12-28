@@ -49,7 +49,7 @@
 
 - **User**: name, phone (واتساب), email, authProvider, type (`customer` | `organizer`), referralCode, notificationPrefs.
 - **Invitation**: ownerId, templateId, shadeId, slug (فريد، بيتثبّت بعد أول نشر), status, lang (`ar` | `both`), coverMode (`opening` | `photo`), openingId أو openingCustom, coverImage + focusX/focusY/zoom/overlay, fields (كل نص `{ar, en}`), eventDate, eventTime, venue, address, mapUrl, showCountdown, showMapButton, guestNote, trackId أو customAudio, musicOn, viewsTotal, memoryUntil.
-- **Guest**: invitationId, title (لقب), name, partySize, guestSlug. الحد 50 اسم بالسعر. الحساب على الأسماء مش الأشخاص.
+- **Guest**: invitationId, title (لقب), name, guestSlug. الحد 50 اسم بالسعر. كل اسم = دعوة وحدة، وما بنسأل عن عدد الأشخاص.
 - **Template**: name, description, occasions[], style, tags[], status (`draft` | `live` | `hidden`), featured, animatedCover, shades[3], layout, sortOrder.
 - **Track**: title, kind, duration, fileUrl, visible, uses.
 - **Order**: userId, type (`invitation` | `extraNames` | `orgPack` | `memoryExtension` | `pointsInvitation`), amount, method (`card` | `wallet` | `local` | `points`), status (`pending` | `paid` | `failed`). **ما في `refunded`.**
@@ -83,7 +83,7 @@
 4. **النص**: الافتتاحية والختام وملاحظة للضيوف، مع نصوص جاهزة من `ReadyText`.
 5. **الموسيقى**: من المكتبة أو MP3/M4A لحد 10 ميغا، أو بدون.
 
-فوق: اسم القالب وزر "بدّل القالب" + 8 درجات ألوان + اللغة (عربي أو عربي + English). المعاينة: غلاف/دعوة، جوال/كمبيوتر، وتبديل "اسم الضيف" التجريبي مع "ضيوفنا الكرام". المسودة بتنحفظ تلقائياً.
+فوق: اسم القالب وزر "بدّل القالب" + 8 درجات ألوان + اللغة (عربي أو عربي + English). المعاينة: غلاف/دعوة، جوال/كمبيوتر، والغلاف بيعرض الرابط العام ("ضيوفنا الكرام"). أسماء الضيوف بتنضاف من صفحة الضيوف بس. المسودة بتنحفظ تلقائياً.
 
 ## صفحة الضيف ✅ (مبنية في الكود)
 

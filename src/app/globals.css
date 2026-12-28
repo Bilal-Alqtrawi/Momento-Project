@@ -534,6 +534,24 @@
   }
 }
 
+/*
+  الوضع الخفيف (components/landing/lite.ts): بدون حركات النزول والظهور، والمحتوى ظاهر من الأول.
+  حركة الهيرو والمرور بالماوس بيضلوا.
+*/
+[data-lite] {
+  & :is(.section-scroll-reveal, .scroll-card-in, .scroll-parallax, .scroll-spin, .scroll-fan) {
+    animation: none;
+  }
+  & :is([data-reveal="hidden"], [data-reveal="shown"]) * {
+    transition: none !important;
+  }
+  & [data-reveal='hidden'] :is(.reveal-up, .reveal-pop) {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+}
+
 /* تدرجات الهوية */
 @utility bg-shine {
   background-image: linear-gradient(135deg, #a8127c 0%, #820355 50%, #5c023c 100%);
@@ -751,17 +769,11 @@ html:has(.board-indicator) {
 
 /*
   حركة مشاهد القوالب (components/invitation/scenes).
-  data-scene="hover": واقفة لحد ما المؤشر يمر على الكرت، عشان المعرض ما يضل يتحرك كله.
+  data-scene="hover": ثابتة بكروت المعرض. ما تربطوها بـ hover على الكرت: بيعيد حساب كل عناصر الرسمة.
 */
 @media (prefers-reduced-motion: no-preference) {
   .scene-stitch {
     animation: scene-stitch 2.2s steps(50, end) backwards;
-  }
-  [data-scene='hover'] * {
-    animation-play-state: paused;
-  }
-  .group:is(:hover, :focus-within) [data-scene='hover'] * {
-    animation-play-state: running;
   }
   /* التطريز بالمعرض: جاهز من الأول بدون دخول */
   [data-scene='hover'] .scene-stitch {
@@ -777,43 +789,21 @@ html:has(.board-indicator) {
   }
 }
 
-/* نقش العمر (components/invitation/emblem) */
-/*
-  مؤشر الماوس من هوية Momento لكل الموقع (public/brand/cursor، بيتولّد بـ npm run cursors).
-  مؤشر نظام عادي مش عنصر بيلحق الماوس: بدون JavaScript وبدون أي تأخير، ومربعات النص بتضل بمؤشر الكتابة.
-*/
+/* مؤشر الماوس: أشكال النظام الافتراضية */
 @media (hover: hover) and (pointer: fine) {
-  :root {
-    --cur-default: url('/brand/cursor/default.png') 4 3, auto;
-    --cur-pointer: url('/brand/cursor/pointer.png') 4 3, pointer;
-    --cur-grab: url('/brand/cursor/grab.png') 40 28, grab;
-    --cur-grabbing: url('/brand/cursor/grabbing.png') 40 28, grabbing;
-    cursor: var(--cur-default);
-  }
-  @supports (cursor: image-set(url('/a.png') 1x) 0 0, auto) {
-    :root {
-      --cur-default: image-set(url('/brand/cursor/default.png') 1x, url('/brand/cursor/default@2x.png') 2x) 4 3, auto;
-      --cur-pointer: image-set(url('/brand/cursor/pointer.png') 1x, url('/brand/cursor/pointer@2x.png') 2x) 4 3, pointer;
-      --cur-grab: image-set(url('/brand/cursor/grab.png') 1x, url('/brand/cursor/grab@2x.png') 2x) 40 28, grab;
-      --cur-grabbing: image-set(url('/brand/cursor/grabbing.png') 1x, url('/brand/cursor/grabbing@2x.png') 2x) 40 28, grabbing;
-    }
-  }
-  :where(a[href], button, summary, select, label:has(input), [role='button'], input:is([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'])),
-  .cursor-pointer {
-    cursor: var(--cur-pointer);
-  }
-  .cursor-grab {
-    cursor: var(--cur-grab);
+  :where(a[href], button, summary, select, label:has(input), [role='button'], input:is([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'])) {
+    cursor: pointer;
   }
   .cursor-grab:active,
   [data-dragging] :is(*, button) {
-    cursor: var(--cur-grabbing);
+    cursor: grabbing;
   }
   :where(button, input, select, textarea):disabled {
-    cursor: var(--cur-default);
+    cursor: default;
   }
 }
 
+/* نقش العمر (components/invitation/emblem) */
 .emblem-door {
   background: radial-gradient(ellipse at 50% 28%, var(--em-sheen), var(--em-door) 62%, var(--em-shadow) 130%);
 }

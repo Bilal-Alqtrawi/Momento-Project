@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PreviewStage } from '@/components/create/PreviewStage';
-import { InvitationExperience } from '@/components/invitation/InvitationExperience';
+import { PreviewTour } from '@/components/create/PreviewTour';
 import { withPlaceholders } from '@/lib/draft';
 import { getEditable } from '@/lib/mock';
 
@@ -12,6 +12,6 @@ export default async function PreviewPage({ params, searchParams }: { params: Pr
   const data = await getEditable((await params).id);
   if (!data) notFound();
   const invitation = withPlaceholders({ ...data.invitation, status: 'draft' as const });
-  if ((await searchParams).full) return <InvitationExperience inv={invitation} guestLine={null} preview />;
+  if ((await searchParams).full) return <PreviewTour invitation={invitation} />;
   return <PreviewStage initial={invitation} />;
 }

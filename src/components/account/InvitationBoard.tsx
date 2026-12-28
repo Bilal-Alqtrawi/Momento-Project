@@ -13,6 +13,7 @@ import { BoardAlerts } from './BoardAlerts';
 import { NavIcon } from './NavIcon';
 import { useFilters, useSearchTerms, normalizeSearch } from './PanelState';
 import { InvitationCard } from './InvitationCard';
+import { CARD_GRID } from './cardGrid';
 import { BOARD_ID, selectBoardTab } from './boardTab';
 
 type TabValue = 'all' | BoardTab;
@@ -130,11 +131,11 @@ export function InvitationBoard({ cards, settings, now }: { cards: Card[]; setti
             </button>
           </div>
         ) : (
-          <ul key={tab} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4 lg:gap-5">
+          <ul key={tab} className={CARD_GRID}>
             {visible.map((card, index) => (
               <li
                 key={card.id}
-                className="board-result @container grid min-w-0 only:col-span-full"
+                className="board-result min-w-0"
                 style={{ animationDelay: `${Math.min(index, 4) * 20}ms` }}
               >
                 <CardItem card={card} settings={settings} now={now} />

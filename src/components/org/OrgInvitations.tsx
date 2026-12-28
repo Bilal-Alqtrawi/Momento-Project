@@ -4,9 +4,11 @@ import Link from 'next/link';
 import { useFilters, useSearchTerms, normalizeSearch } from '@/components/account/PanelState';
 import { memo, useMemo } from 'react';
 import { cardBadge, cardTitle, cardView } from '@/components/account/cardState';
+import { CardMini } from '@/components/account/CardCover';
 import { Badge } from '@/components/ui';
+import { findTemplate } from '@/lib/catalog';
 import { formatNumber, formatShortDate } from '@/lib/format';
-import { ACCOUNT } from '@/lib/i18n';
+import { ACCOUNT, t } from '@/lib/i18n';
 import type { Settings } from '@/lib/mock';
 import type { InvitationCard } from '@/lib/types';
 
@@ -22,7 +24,8 @@ function toRow(card: InvitationCard, settings: Settings, now: number) {
   const date = formatShortDate(card.eventAt, card.timeZone);
   return {
     id: card.id,
-    shade: card.shade,
+    card,
+    template: t(findTemplate(card.templateId).name, 'ar'),
     title: cardTitle(card),
     occasion: S.occasions[card.occasion],
     date: date === formatShortDate(new Date(now).toISOString(), card.timeZone) ? S.today : date,
@@ -60,7 +63,7 @@ export function OrgInvitations({ cards, settings, now }: { cards: InvitationCard
     () =>
       cards.map((card) => {
         const row = toRow(card, settings, now);
-        return { ...row, search: normalizeSearch([row.title, card.bride.en, card.groom.en].join(' ')) };
+        return { ...row, search: normalizeSearch([row.title, row.template, card.bride.en, card.groom.en].join(' ')) };
       }),
     [cards, settings, now],
   );
@@ -138,15 +141,11 @@ const Results = memo(function Results({ rows, searching }: { rows: ReturnType<ty
               <tr key={r.id} className="transition-colors *:border-b *:border-line *:p-3 *:text-sm last:*:border-0 hover:bg-tint-2/70">
                 <th scope="row" className="text-start font-bold wrap-anywhere">
                   <span className="flex items-center gap-3">
-                    {/* مصغّرة بلون درجة الدعوة */}
-                    <span
-                      aria-hidden
-                      className="relative h-10 w-7 shrink-0 rounded-md border border-line-strong"
-                      style={{ background: r.shade.bg }}
-                    >
-                      <span className="absolute inset-0.75 rounded-[3px] border opacity-70" style={{ borderColor: r.shade.accent }} />
+                    <CardMini card={r.card} />
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      {r.title}
+                      <span className="text-xs font-normal text-ink-3">{r.template}</span>
                     </span>
-                    {r.title}
                   </span>
                 </th>
                 <td>{r.occasion}</td>
@@ -170,11 +169,12 @@ const Results = memo(function Results({ rows, searching }: { rows: ReturnType<ty
       <ul className="flex flex-col gap-3.5 @min-[760px]:hidden">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-col gap-2.5 rounded-2xl bg-white px-3.5 py-3">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-3">
+              <CardMini card={r.card} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <b className="text-sm wrap-anywhere">{r.title}</b>
                 <span className="text-xs text-ink-3">
-                  {r.occasion} · {r.date}
+                  {[r.occasion, r.date].filter(Boolean).join(' · ')}
                 </span>
                 <span className="text-xs text-ink-3">
                   {c.names} <bdi dir="ltr">{r.names}</bdi>

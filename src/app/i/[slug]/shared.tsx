@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ExpiredState, StoppedState } from '@/components/invitation/States';
+import { GuestTour } from '@/components/invitation/GuestTour';
 import { InvitationExperience } from '@/components/invitation/InvitationExperience';
 import { formatEventDate } from '@/lib/format';
 import { t, UI } from '@/lib/i18n';
@@ -34,5 +35,7 @@ export function invitationMetadata(inv: Invitation): Metadata {
 export function InvitationView({ inv, guestLine }: { inv: Invitation; guestLine: string | null }) {
   if (inv.status === 'stopped') return <StoppedState />;
   if (inv.status === 'expired') return <ExpiredState inv={inv} />;
+  // صفحة الذكرى ما إلها غلاف، والضيف بيتصفح صورها على مهله
+  if (inv.status !== 'memory') return <GuestTour inv={inv} guestLine={guestLine} />;
   return <InvitationExperience inv={inv} guestLine={guestLine} />;
 }
