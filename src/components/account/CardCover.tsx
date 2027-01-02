@@ -1,7 +1,4 @@
-import type { CSSProperties } from 'react';
-import { isLive } from '@/components/invitation/live/config';
 import { TemplateArt } from '@/components/landing/TemplateArt';
-import { baseOf } from '@/components/landing/TemplateCover';
 import { findTemplate } from '@/lib/catalog';
 import { cn } from '@/lib/cn';
 import { emblemDay } from '@/lib/emblem';
@@ -22,41 +19,36 @@ export function CardCover({ card, pill, className }: { card: InvitationCard; pil
 }
 
 /**
- * إطار كرت الدعوة بستايل المعرض (TemplateCover). لازم معه coverVars.
+ * إطار كرت الدعوة بالحساب: الغلاف من الحافة للحافة (FullCover) وتحته جسم أبيض.
+ * مختلف بقصد عن كرت المعرض (TemplateCover) اللي كله بلون القالب: هون دعوة العميل، وهناك قالب للاختيار.
  * الغلاف رسمة حيّة بمئات العناصر: ما تحرّكوا الظل ولا تكبّروا الرسمة مع المؤشر، لأنها بتنرسم من جديد كل إطار.
  * @container/card عشان المحتوى يضغط حاله لما الكرت يضيق (كرتين على الجوال).
  */
 export const COVER_CARD =
-  'group @container/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-2xl bg-(--card-base) shadow-card-sm ring-1 ring-ink/8 hover:shadow-phone motion-safe:transition-[translate]! motion-safe:duration-300 motion-safe:ease-soft motion-safe:hover:-translate-y-1';
+  'group @container/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-card-sm ring-1 ring-plum/10 hover:shadow-card hover:ring-plum/30 motion-safe:transition-[translate]! motion-safe:duration-300 motion-safe:ease-soft motion-safe:hover:-translate-y-1';
 
-/** ألوان الكرت من درجة الدعوة نفسها */
-export function coverVars({ templateId, shade }: InvitationCard) {
-  return { '--card-base': baseOf(findTemplate(templateId).art, shade), '--card-ink': shade.main, '--card-muted': shade.muted } as CSSProperties;
-}
-
-/** الغلاف بأعلى الكرت (3:4، أقصر من غلاف المعرض)، وأسفله بيذوب بلون القالب */
-export function FadingCover({ card }: { card: InvitationCard }) {
+/** الغلاف بأعلى الكرت (3:4، أقصر من غلاف المعرض) بعرضه كله، وخط خفيف تحته عشان الأغلفة الفاتحة تنفصل عن الأبيض */
+export function FullCover({ card }: { card: InvitationCard }) {
   return (
-    // النص بيغطي آخر 2px من الصورة، عشان ما يبيّن خط من حافتها
-    <span className="relative -mb-0.5 block overflow-hidden">
+    <span className="relative block overflow-hidden">
       <CardCover card={card} pill={false} className="aspect-[3/4]!" />
-      <span aria-hidden className={cn('absolute inset-x-0 -bottom-px bg-linear-to-t from-(--card-base) from-[3px] to-transparent', isLive(findTemplate(card.templateId).art) ? 'h-[12%]' : 'h-[3%]')} />
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-line" />
     </span>
   );
 }
 
-/** عدّاد بلون الكرت: الضيوف أو مشاهدات النسخة التجريبية */
-export function CoverMeter({ label, text, value, max }: { label: string; text: string; value: number; max: number }) {
+/** عدّاد أسفل الكرت: الضيوف أو مشاهدات النسخة التجريبية */
+export function CoverMeter({ label, shortLabel = label, text, value, max }: { label: string; /** للكرت الضيّق (الجوال) */ shortLabel?: string; text: string; value: number; max: number }) {
   const filled = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   return (
     <span className="flex flex-col gap-1.5">
-      <span className="flex justify-between gap-3 text-[13px] text-(--card-muted)">
-        <span>{label}</span>
-        <bdi className="font-semibold text-(--card-ink) tabular-nums">{text}</bdi>
+      <span className="flex justify-between gap-3 text-[13px] text-ink-3">
+        <span className="@max-[15rem]/card:hidden">{label}</span>
+        <span className="hidden @max-[15rem]/card:inline">{shortLabel}</span>
+        <bdi className="shrink-0 font-semibold text-ink tabular-nums">{text}</bdi>
       </span>
-      <span aria-hidden className="relative block h-1.5 overflow-hidden rounded-full">
-        <span className="absolute inset-0 bg-(--card-ink) opacity-20" />
-        <span className="absolute inset-y-0 start-0 rounded-full bg-(--card-ink)" style={{ width: `${filled}%` }} />
+      <span aria-hidden className="relative block h-1.5 overflow-hidden rounded-full bg-rose">
+        <span className="absolute inset-y-0 start-0 rounded-full bg-plum" style={{ width: `${filled}%` }} />
       </span>
     </span>
   );

@@ -3,11 +3,13 @@
 import { createContext, useContext, useState, useDeferredValue, useMemo, type ReactNode } from 'react';
 import { createStore, useStore } from 'zustand';
 import type { Occasion, TemplateStyle } from '@/lib/types';
+import type { BoardTab } from './cardState';
 import type { InvitationOrder } from './InvitationSort';
 
 type Filters = {
   board: { query: string; sort: InvitationOrder };
   organizer: { query: string };
+  guests: { tab: 'all' | BoardTab };
   gallery: { query: string; occasion: Occasion | 'all'; style: TemplateStyle | 'all' };
 };
 type Scope = keyof Filters;
@@ -16,6 +18,7 @@ export function createPanelStore() {
   return createStore<PanelState>()((set) => ({
     board: { query: '', sort: 'updated' },
     organizer: { query: '' },
+    guests: { tab: 'all' },
     gallery: { query: '', occasion: 'all', style: 'all' },
     update: (scope, changes) => set((state) => ({ ...state, [scope]: { ...state[scope], ...changes } })),
   }));

@@ -11,7 +11,7 @@ import { deleteDraft } from '@/lib/actions/invitations';
 import type { Settings } from '@/lib/mock';
 import type { InvitationCard as Card, Lang } from '@/lib/types';
 import { QuickActions } from './QuickActions';
-import { CardMini, COVER_CARD, CoverMeter, coverVars, FadingCover } from './CardCover';
+import { CardMini, COVER_CARD, CoverMeter, FullCover } from './CardCover';
 import { cardActions, cardBadge, cardMeta, cardTitle, cardView, type CardAction, type CardView } from './cardState';
 import { cn } from '@/lib/cn';
 
@@ -112,17 +112,17 @@ export function InvitationCard({
   return (
     <>
       {layout === 'grid' ? (
-        <article style={coverVars(card)} className={COVER_CARD}>
-          <FadingCover card={card} />
+        <article className={COVER_CARD}>
+          <FullCover card={card} />
           <Badge tone={badge.tone} dot className={cn('absolute start-3 top-3 z-1 shadow-xs ring-1 ring-ink/5 @max-[15rem]/card:start-2 @max-[15rem]/card:top-2.5 @max-[15rem]/card:px-2 @max-[15rem]/card:text-[11px]', badge.tone === 'warning' && 'text-warning-ink!')}>{badge.label}</Badge>
           <QuickActions card={card} title={title} onDelete={() => setConfirming(true)} />
 
-          <div className="relative flex flex-1 flex-col gap-2 bg-(--card-base) px-4 pt-1.5 pb-4 text-(--card-muted) @max-[15rem]/card:px-2.5 @max-[15rem]/card:pb-2.5">
+          <div className="relative flex flex-1 flex-col gap-2.5 px-4 pt-3.5 pb-4 text-ink-3 @max-[15rem]/card:px-2.5 @max-[15rem]/card:pt-2.5 @max-[15rem]/card:pb-2.5">
             <div>
               <div className="flex items-start justify-between gap-3 @max-[15rem]/card:gap-1.5">
-                <h3 className="min-w-0 font-display text-lg @max-[15rem]/card:text-[15px] leading-snug font-bold text-balance wrap-anywhere text-(--card-ink)">{title}</h3>
+                <h3 className="min-w-0 font-display text-lg @max-[15rem]/card:text-[15px] leading-snug font-bold text-balance wrap-anywhere text-ink">{title}</h3>
                 {view !== 'draft' && !isTrial && (
-                  <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-[13px] font-bold text-(--card-ink) tabular-nums">
+                  <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-[13px] font-bold text-plum tabular-nums">
                     <EyeIcon />
                     {views}
                     <span className="sr-only">{ACCOUNT[lang].views}</span>
@@ -131,22 +131,26 @@ export function InvitationCard({
               </div>
               <p className="mt-0.5 text-[13px] leading-snug">{lang === 'ar' ? `قالب ${templateName}` : `${templateName} template`}</p>
             </div>
-            <p className="flex min-w-0 items-start gap-1.5 text-[13px] leading-5 @max-[15rem]/card:text-xs @max-[15rem]/card:leading-5">
-              <MetaIcon view={view} />
-              <span>{cardMeta(card, view, settings, now, lang)}</span>
-            </p>
+            {/* التجريبية: السطر والعدّاد واحد، عشان الكروت تضل بنفس الطول */}
+            {isTrial ? (
+              <CoverMeter label={cardMeta(card, view, settings, now, lang)} shortLabel={s.viewsBar} text={s.viewsOf(views, card.trialLimit)} value={card.viewsTotal} max={card.trialLimit} />
+            ) : (
+              <p className="flex min-w-0 items-start gap-1.5 text-[13px] leading-5 @max-[15rem]/card:text-xs @max-[15rem]/card:leading-5">
+                <MetaIcon view={view} />
+                <span>{cardMeta(card, view, settings, now, lang)}</span>
+              </p>
+            )}
             {MEMORY_ENABLED && card.status === 'memory' && (
-              <div className="flex items-center justify-between gap-2 text-sm font-bold text-(--card-ink)">
+              <div className="flex items-center justify-between gap-2 text-sm font-bold text-plum">
                 <a href={`/i/${card.slug}`} target="_blank" rel="noopener" className="py-1 hover:underline">
                   {lang === 'ar' ? 'معاينة الذكرى' : 'Preview memory'} ↗
                 </a>
                 {view === 'expiring' && <button type="button" className="py-1 hover:underline" onClick={shareMemory}>{lang === 'ar' ? 'مشاركة' : 'Share'}</button>}
               </div>
             )}
-            {isTrial && <CoverMeter label={s.viewsBar} text={s.viewsOf(views, card.trialLimit)} value={card.viewsTotal} max={card.trialLimit} />}
-            <div className="mt-auto flex flex-wrap gap-2 pt-1">
-              {renderAction({ ...primary, variant: 'cover' }, { className: 'min-h-10 grow-2 text-center @max-[15rem]/card:w-full @max-[15rem]/card:px-2' })}
-              {(MEMORY_ENABLED || view !== 'expired') && renderAction({ ...secondary, variant: 'cover-outline' }, { className: 'min-h-10 grow text-center @max-[15rem]/card:w-full @max-[15rem]/card:px-2' })}
+            <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-3">
+              {renderAction(primary, { className: 'min-h-10 grow-2 text-center @max-[15rem]/card:w-full @max-[15rem]/card:px-2' })}
+              {(MEMORY_ENABLED || view !== 'expired') && renderAction(secondary, { className: 'min-h-10 grow text-center @max-[15rem]/card:w-full @max-[15rem]/card:px-2' })}
             </div>
           </div>
         </article>
@@ -192,7 +196,7 @@ function MetaIcon({ view }: { view: CardView }) {
   const d =
     view === 'draft' || view === 'trial' || view === 'stopped'
       ? 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z'
-      : view === 'live' || view === 'locked'
+      : !MEMORY_ENABLED || view === 'live' || view === 'locked'
         ? 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'
         : 'M4 5h16v14H4zM4 15l4-4 5 5M14 13l2-2 4 4M15.5 8.5h.01';
   return (

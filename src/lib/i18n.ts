@@ -579,6 +579,7 @@ export const ACCOUNT = {
       drafts: 'مسودات',
       weddingDay: 'يوم الفرح',
       memory: 'ذكرى',
+      past: 'سابقة',
       tablistLabel: 'تصفية البطاقات',
     },
     points: {
@@ -836,7 +837,7 @@ export const ACCOUNT = {
         expired: 'انتهت الذكرى',
       },
       meta: {
-        live: (date: string) => `${date} · التعديل متاح حتى يوم المناسبة`,
+        live: (date: string) => date,
         draft: (when: string) => `آخر تعديل ${when}`,
         notPublished: 'غير منشورة',
         locked: 'اليوم · الدعوة منشورة ومتاحة للضيوف',
@@ -940,6 +941,7 @@ export const ACCOUNT = {
       drafts: 'Drafts',
       weddingDay: 'Wedding day',
       memory: 'Memory',
+      past: 'Past',
       tablistLabel: 'Filter cards',
     },
     points: {
@@ -1188,7 +1190,7 @@ export const ACCOUNT = {
         expired: 'Memory ended',
       },
       meta: {
-        live: (date: string) => `${date} · Editable until the wedding day`,
+        live: (date: string) => date,
         draft: (when: string) => `Last edited ${when} · Not published`,
         notPublished: 'Not published',
         locked: 'Today · The invitation is live',

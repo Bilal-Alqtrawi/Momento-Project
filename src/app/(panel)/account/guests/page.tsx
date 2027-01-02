@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import { InvitationCover } from '@/components/account/InvitationCover';
+import { GuestsPicker } from '@/components/account/guests/GuestsPicker';
 import { PageHeader } from '@/components/account/PageHeader';
 import { SectionCard } from '@/components/account/SectionCard';
-import { CARD_GRID } from '@/components/account/cardGrid';
-import { cardBadge, cardView } from '@/components/account/cardState';
 import { ACCOUNT_GALLERY_HREF } from '@/components/landing/nav';
 import { ButtonLink } from '@/components/ui';
 import { ACCOUNT } from '@/lib/i18n';
@@ -18,7 +16,6 @@ export const dynamic = 'force-dynamic';
 export default async function GuestsIndexPage() {
   const [cards, settings] = await Promise.all([getMyInvitations(), getSettings()]);
   const s = ACCOUNT.ar.guests;
-  const now = Date.now();
 
   return (
     <>
@@ -31,15 +28,7 @@ export default async function GuestsIndexPage() {
           <ButtonLink href={ACCOUNT_GALLERY_HREF}>{ACCOUNT.ar.board.emptyAction}</ButtonLink>
         </SectionCard>
       ) : (
-        <ul className={CARD_GRID}>
-          {cards.map((card) => {
-            return (
-              <li key={card.id}>
-                <InvitationCover card={card} badge={cardBadge(cardView(card, settings, now))} href={`/account/i/${card.id}/guests`} />
-              </li>
-            );
-          })}
-        </ul>
+        <GuestsPicker cards={cards} settings={settings} now={Date.now()} />
       )}
     </>
   );

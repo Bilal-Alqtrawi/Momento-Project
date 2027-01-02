@@ -96,6 +96,7 @@ export interface CardAction {
   variant: ButtonVariant;
 }
 
+/** الفعل الأساسي بلونين بس: primary للمشاركة والدفع، وsoft للمتابعة والمعاينة. الحالة بتوضحها الشارة مش الزر */
 export function cardActions(card: InvitationCard, view: CardView, settings: Settings, lang: Lang = 'ar'): [CardAction, CardAction] {
   const s = ACCOUNT[lang].card.actions;
   // TODO: المحرر /create/:draftId وصفحة /i/:slug/published جايين
@@ -110,7 +111,7 @@ export function cardActions(card: InvitationCard, view: CardView, settings: Sett
 
   if (!MEMORY_ENABLED && (view === 'memory' || view === 'expired')) {
     const href = view === 'expired' ? `/preview/${card.id}?full=1` : `/i/${card.slug}`;
-    return [{ label: lang === 'ar' ? 'معاينة الدعوة' : 'Preview invitation', action: 'preview', href, variant: 'secondary' }, copy];
+    return [{ label: lang === 'ar' ? 'معاينة الدعوة' : 'Preview invitation', action: 'preview', href, variant: 'soft' }, copy];
   }
 
   switch (view) {
@@ -124,11 +125,11 @@ export function cardActions(card: InvitationCard, view: CardView, settings: Sett
     case 'trial':
       return [{ label: s.pay, short: s.payShort, href: checkoutHref('invitation'), variant: 'primary' }, edit];
     case 'stopped':
-      return [{ label: s.revive, short: s.reviveShort, href: checkoutHref('invitation'), variant: 'danger-solid' }, edit];
+      return [{ label: s.revive, short: s.reviveShort, href: checkoutHref('invitation'), variant: 'primary' }, edit];
     case 'locked':
-      return [{ label: s.guestLinks, short: s.guestLinksShort, href: guestsHref, variant: 'dark' }, copy];
+      return [{ label: s.guestLinks, short: s.guestLinksShort, href: guestsHref, variant: 'primary' }, copy];
     case 'memory':
-      return [{ label: s.photos, href: photosHref, variant: 'secondary' }, { label: lang === 'ar' ? 'مشاركة' : 'Share', action: 'share', variant: 'neutral' }];
+      return [{ label: s.photos, href: photosHref, variant: 'soft' }, { label: lang === 'ar' ? 'مشاركة' : 'Share', action: 'share', variant: 'neutral' }];
     case 'expiring':
     case 'expired': {
       const price = `${formatNumber(settings.memoryExtensionPrice)} ${settings.currency}`;
